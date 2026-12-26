@@ -87,3 +87,106 @@ Registro só com acréscimo: instante, identidade, canal, operação, alvo, prop
 ## Exposição à rede
 
 Por padrão, tudo escuta em `127.0.0.1`. Expor o MCP exige HTTPS, autenticação, limite de taxa e revisão de segurança prévia. O acesso ao grupo `docker` equivale a root na máquina ([DEVELOPMENT](DEVELOPMENT.md#acesso-ao-docker)).
+
+## Análise da etapa 2: identidade e segurança
+
+**Estado: proposta, sem nada implementado ou aprovado.** Esta seção reúne as recomendações técnicas; as escolhas que dependem do responsável estão em [DECISIONS](DECISIONS.md#decisões-pendentes). Fontes externas consultadas em 2026-12-26.
+
+### Modelo de usuários
+
+Comparação para a [PD-04](DECISIONS.md#pd-04). Nas duas opções há autenticação.
+
+| Aspecto | A. Pessoal, preparada para mais usuários | B. Multiusuário desde o início |
+|---|---|---|
+| Identidade | Tabela de usuários com uma conta | Cadastro, verificação de e-mail, bloqueio e exclusão de contas |
+| Propriedade dos dados | Dono obrigatório em cada registro | Igual |
+| Autorização | Filtro por dono, já testado com dois usuários | Igual, mais papéis administrativos |
+| Sessões | Sessão ligada ao usuário | Igual, mais gestão por administrador |
+| Isolamento | Exigido no código, sem terceiros expostos a uma falha | Uma falha expõe dados de terceiros |
+| Migrações futuras | Só acrescentar tabelas de cadastro e recuperação | Nenhuma por esse motivo |
+| Complexidade | Menor; sem envio de e-mail | Maior; e-mail, abuso de cadastro e obrigações legais sobre dados de terceiros |
+
+**Recomendação: A.** O custo difícil de adiar é o dono em cada registro, e ele já está incluído. Cadastro e recuperação por e-mail podem ser acrescentados depois sem alterar os dados existentes.
+
+### Identidade
+
+| Tema | Proposta |
+|---|---|
+| Identificador | UUID gerado pelo Flow, imutável e nunca reutilizado. É a única referência usada por outras tabelas |
+| Nome de exibição | Texto livre, editável, sem unicidade e sem uso em autorização |
+| E-mail | Atributo editável, nunca chave. Unicidade garantida no banco, sem diferenciar maiúsculas ([PD-16](DECISIONS.md#pd-16)) |
+| Credencial | Em tabela separada do perfil; só o hash, com algoritmo e parâmetros identificados para permitir troca ([PD-17](DECISIONS.md#pd-17)) |
+| Senha | Mínimo de 15 caracteres, aceitar ao menos 64, sem regras de composição nem troca periódica, com recusa de senhas comuns ou vazadas |
+| Primeira conta e recuperação | Sem senha padrão e sem cadastro público ([PD-18](DECISIONS.md#pd-18)) |
+| Sessão | Novo identificador a cada login; encerramento no servidor; trocar a senha encerra as demais sessões ([PD-19](DECISIONS.md#pd-19)) |
+| Enumeração | Mesma resposta e mesmo custo de hash para conta inexistente e senha errada; vale também para recuperação e cadastro, se existirem |
+| Tentativas | Atraso crescente por conta e limite global, sem bloqueio permanente, que permitiria a terceiros trancar a conta. O limite global também contém o consumo de memória do hash |
+
+Em acesso local, todas as requisições chegam de `127.0.0.1`: limitar só por endereço IP não distingue ninguém.
+
+A identidade deve registrar o **tipo de ator** (pessoa ou agente) desde o início, pois o [ADR-0001](adr/0001-aprovacao-humana-obrigatoria.md) depende dessa distinção. Nenhuma credencial de agente é criada na etapa 2.
+
+### Propriedade e autorização
+
+1. **Dono obrigatório:** todo registro de dados pessoais tem `owner_id` não nulo, com chave estrangeira para o usuário.
+2. **Origem confiável:** o dono vem da sessão. Se a requisição trouxer um dono, ela é recusada.
+3. **Verificação no caso de uso:** vale para REST e MCP ([ADR-0002](adr/0002-casos-de-uso-compartilhados.md)). Esconder um botão ou dado na interface não é controle.
+4. **Consultas com dono:** a busca é por identificador **e** dono. A porta de persistência não oferece busca só por identificador.
+5. **Relações do mesmo dono:** chave estrangeira composta (dono e identificador), para que o banco recuse, por exemplo, uma tarefa em projeto alheio.
+6. **IDOR:** registro alheio e registro inexistente recebem o mesmo 404. O UUID dificulta a adivinhação, mas não substitui a verificação.
+
+Reforço no próprio banco, com *row-level security*, está na [PD-20](DECISIONS.md#pd-20).
+
+Testes negativos obrigatórios, com dois usuários, para cada recurso:
+
+| Caso | Resultado esperado |
+|---|---|
+| Sem sessão, com sessão expirada ou encerrada | 401 |
+| Ler, editar ou excluir registro alheio | 404, idêntico ao de inexistente, e nada muda |
+| Associar registro próprio a um alheio | Recusado, e nada muda |
+| Listar, buscar, contar e paginar | Nenhum dado nem total de outra pessoa |
+| Enviar `owner_id` no corpo | Recusado |
+
+### Auditoria e logs técnicos
+
+| | Auditoria | Log técnico |
+|---|---|---|
+| Responde | Quem fez o quê, quando e com qual resultado | Por que o sistema se comportou assim |
+| Público | A pessoa dona dos dados | Quem opera o sistema |
+| Onde | Tabela no banco, só com acréscimo | Saída da aplicação |
+| Garantia | Gravada junto com a alteração; se falhar, a alteração é desfeita | Melhor esforço; pode ser perdido |
+| Retenção | Definida como regra do produto | Curta, por rotação |
+
+| Operação | Auditar | Observação |
+|---|---|---|
+| Login | Sim | — |
+| Falha de autenticação | Sim | Transação própria. Não gravar o identificador digitado quando a conta não existe: pode ser uma senha no campo errado |
+| Encerramento de sessão | Sim | Distinguir saída, expiração e revogação |
+| Alteração ou recuperação de credencial | Sim | Nunca a credencial ou o hash |
+| Criação, edição e exclusão de dados | Sim | Identificador e campos alterados, sem o conteúdo |
+| Mudança de permissões | Sim | Valor anterior e novo |
+| Operações de agentes (etapa 4 em diante) | Sim | Agente, canal, proposta e pessoa que aprovou |
+| Leitura comum | Não | Volume alto e pouco valor; rever para leituras feitas por agentes |
+
+Retenção e escopo estão na [PD-21](DECISIONS.md#pd-21). O grafo de módulos em [ARCHITECTURE](ARCHITECTURE.md#dependências-permitidas) não permite que `identity` use `audit`, o que impede auditar o login: ver [PD-22](DECISIONS.md#pd-22).
+
+### Segurança operacional
+
+| Tema | Situação atual | Proposta |
+|---|---|---|
+| Conta do banco | Uma só, administradora | Contas distintas para migrar e para operar; na auditoria, a de operação só lê e insere ([PD-23](DECISIONS.md#pd-23)) |
+| Desenvolvimento e produção | Só há ambiente local | Credenciais próprias por ambiente, nunca copiadas; dados reais fora do desenvolvimento |
+| Segredos | `infra/.env`, ignorado pelo Git | Manter, com permissão `600`; cofre ou segredos da plataforma se houver hospedagem ([PD-15](DECISIONS.md#pd-15)) |
+| Cookie de sessão | Não existe | `HttpOnly`, `Secure`, `SameSite=Strict`, sem `Domain`; nenhum token em `localStorage`. Testar `Secure` sem HTTPS local nos navegadores usados |
+| CSRF | Não se aplica, sem sessão | Token em toda alteração, inclusive no login e na saída |
+| CORS | Nenhuma origem autorizada | Manter; na etapa 3, servir interface e API pela mesma origem, com proxy no desenvolvimento |
+| Cabeçalho `Host` | Não verificado | Aceitar só nomes esperados, contra *DNS rebinding* |
+| Limite de requisições | Não existe | Login na etapa 2; demais rotas antes de qualquer exposição à rede |
+| Cabeçalhos de segurança | Nenhum configurado | `nosniff`, proteção contra *frames*, `Referrer-Policy` e `Cache-Control: no-store` na API; CSP com a interface; HSTS só com HTTPS |
+| Backup | Não existe; os dados estão em um único volume Docker | Cópia cifrada fora do volume e teste de restauração antes de guardar dados reais ([PD-24](DECISIONS.md#pd-24)) |
+
+- Cookies **não são isolados por porta** ([RFC 6265](https://www.rfc-editor.org/rfc/rfc6265#section-8.5)): outro serviço no mesmo endereço local pode receber o cookie do Flow, e `SameSite` não separa portas. Por isso o token CSRF é necessário mesmo em uso local.
+- O Spring Security, ao ser adicionado, exige autenticação em todas as rotas por padrão. Os endpoints de saúde precisam de liberação explícita, e os testes atuais devem continuar passando.
+- Backups contêm hashes e, conforme a [PD-19](DECISIONS.md#pd-19), sessões. Ao restaurar, encerrar todas as sessões.
+
+Fontes: [NIST SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b.html) (senhas), [OWASP: armazenamento de senhas](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) e [OWASP: sessões](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html).

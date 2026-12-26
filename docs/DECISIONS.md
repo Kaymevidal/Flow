@@ -42,7 +42,7 @@ PostgreSQL 18. Registrada no [ADR-0007](adr/0007-postgresql-flyway.md).
 | **A. Usuário único, com autenticação (recomendada)** | Menor escopo; atende ao uso pessoal | Abrir a outros exige migração |
 | B. Multiusuário desde o início | Pronto para terceiros | Cadastro, recuperação de conta, isolamento e obrigações sobre dados de terceiros |
 
-Na opção A, recomenda-se que cada registro já guarde seu dono: custa uma coluna e evita a migração mais difícil.
+Na opção A, recomenda-se que cada registro já guarde seu dono: custa uma coluna e evita a migração mais difícil. Comparação detalhada em [SECURITY](SECURITY.md#modelo-de-usuários). A resposta muda sobretudo a [PD-18](#pd-18) e a [PD-20](#pd-20).
 
 <a id="pd-05"></a>
 ### PD-05 — Onde a aprovação acontece · bloqueia a etapa 4
@@ -65,6 +65,8 @@ A regra confirmada cobre ações "que modifiquem os dados". Falta decidir se gra
 
 <a id="pd-07"></a>
 ### PD-07 — Modelo de tarefa · bloqueia a etapa 2
+Bloqueia só a parte de tarefas e projetos; identidade e auditoria não dependem dela.
+
 Precisam de resposta: campos obrigatórios; estados e transições; escala de prioridade; prazo com ou sem hora; subtarefas; o que é um agrupamento; recorrência; exclusão. Para exclusão, recomenda-se lixeira com restauração e exclusão permanente como ação separada.
 
 <a id="pd-08"></a>
@@ -105,6 +107,94 @@ Worktree com contêiner (recomendado), só worktree ou máquina virtual. Anális
 <a id="pd-15"></a>
 ### PD-15 — Hospedagem de produção
 Somente local ou servidor. Não bloqueia as primeiras etapas, mas está ligada à [PD-09](#pd-09).
+
+<a id="pd-16"></a>
+### PD-16 — Com o que a pessoa entra · bloqueia a etapa 2
+| Opção | Vantagens | Desvantagens |
+|---|---|---|
+| **A. E-mail (recomendada)** | Já serve a recuperação e a vários usuários no futuro | Guarda um dado pessoal; sem envio de e-mail, o endereço não é verificado |
+| B. Nome de usuário | Menos dados pessoais | Exige acrescentar e-mail se houver recuperação ou terceiros |
+
+Nas duas opções, a referência interna é um UUID, e o identificador de entrada pode mudar.
+
+<a id="pd-17"></a>
+### PD-17 — Como a pessoa se autentica · bloqueia a etapa 2
+| Opção | Vantagens | Desvantagens |
+|---|---|---|
+| **A. Senha com Argon2id (recomendada)** | Funciona localmente, sem terceiros; resistente a quebra por hardware dedicado | Nova biblioteca (Bouncy Castle ou Password4j); sujeita a phishing |
+| B. Senha com bcrypt | Já incluído no Spring Security | Limite de 72 bytes; menos resistente |
+| C. Passkey | Resistente a phishing; sem senha | Ligada ao domínio, que pode mudar com a [PD-15](#pd-15); recuperação mais difícil |
+| D. Provedor externo (OIDC) | Sem credencial no Flow | Depende de terceiro e de internet |
+
+Recomenda-se reavaliar um segundo fator ou passkey antes de expor o Flow à rede.
+
+<a id="pd-18"></a>
+### PD-18 — Primeira conta e recuperação de acesso · bloqueia a etapa 2
+| Opção | Vantagens | Desvantagens |
+|---|---|---|
+| **A. Comando local, para criar a conta e redefinir a senha (recomendada)** | Nada exposto na rede; dispensa e-mail | Exige acesso à máquina; não atende a terceiros |
+| B. Tela de primeiro acesso, enquanto não houver conta | Mais simples de usar | Quem chegar primeiro fica com a conta; não resolve a recuperação |
+| C. Senha inicial em variável de ambiente | Fácil de automatizar | A senha fica em arquivo; troca obrigatória precisa ser imposta |
+| D. Recuperação por e-mail | Necessária para terceiros | Serviço de envio, tokens e mais superfície de ataque |
+
+Na opção A, redefinir a senha encerra todas as sessões e gera auditoria. Se a [PD-04](#pd-04) for multiusuário, D passa a ser necessária.
+
+<a id="pd-19"></a>
+### PD-19 — Sessão e duração · bloqueia a etapa 2
+| Opção | Vantagens | Desvantagens |
+|---|---|---|
+| **A. Sessão no PostgreSQL (recomendada)** | Encerramento imediato; sobrevive a reinício | Nova dependência (Spring Session). O esquema padrão guarda o identificador da sessão: quem lê o banco ou um backup alcança sessões ativas |
+| B. Sessão em memória | Sem dependência; nada gravado | Reiniciar encerra o acesso; só uma instância |
+| C. JWT no navegador | Sem estado no servidor | Encerramento imediato exige uma lista de revogação, o que anula a vantagem |
+
+Duração sugerida: 8 horas de inatividade e 7 dias no total, com nova confirmação da senha para mudar credenciais e para excluir permanentemente. É mais do que o usual indicado pela OWASP (15 a 30 minutos de inatividade em aplicações de baixo risco); a troca é conforto em uso pessoal e local, e deve ser revista se o Flow for exposto. Um prazo menor protege melhor uma máquina desbloqueada, com mais logins.
+
+<a id="pd-20"></a>
+### PD-20 — Onde o isolamento entre donos é imposto · bloqueia a etapa 2
+| Opção | Vantagens | Desvantagens |
+|---|---|---|
+| **A. Aplicação, chaves compostas e testes negativos (recomendada)** | Simples; o banco já recusa relações entre donos diferentes | Uma consulta sem filtro ainda vazaria dados |
+| B. A mais *row-level security* no PostgreSQL | Segunda barreira, mesmo com erro na consulta | Dono informado a cada transação; exige a [PD-23](#pd-23) separada; mais difícil de depurar |
+
+Se a [PD-04](#pd-04) for multiusuário, recomenda-se B.
+
+<a id="pd-21"></a>
+### PD-21 — Escopo e retenção da auditoria · bloqueia a etapa 2
+| Opção | Vantagens | Desvantagens |
+|---|---|---|
+| **A. Metadados, por 12 meses (recomendada)** | Rastreável, sem copiar conteúdo pessoal | Não permite reconstruir o valor anterior; exige rotina de descarte |
+| B. Metadados, sem prazo | Histórico completo; sem rotina | Cresce sempre; guarda dados pessoais indefinidamente |
+| C. Com valores anteriores e novos | Permite reconstruir alterações | Duplica conteúdo pessoal e dificulta apagá-lo |
+
+O descarte é feito por conta separada da aplicação, que não pode apagar registros. Falta decidir também se a auditoria é mantida, sem identificar a pessoa, quando ela apagar a conta.
+
+<a id="pd-22"></a>
+### PD-22 — Como o login é auditado · bloqueia a etapa 2
+O grafo de [ARCHITECTURE](ARCHITECTURE.md#dependências-permitidas) diz que `identity` não usa nenhum módulo, mas login e credenciais precisam de auditoria.
+
+| Opção | Vantagens | Desvantagens |
+|---|---|---|
+| **A. Permitir `identity` → `audit` (recomendada)** | Direto; sem ciclo, porque `audit` não usa nenhum módulo; mesma transação | Altera o grafo documentado |
+| B. `identity` publica evento interno | Mantém os módulos separados | Mais indireção; a garantia transacional depende da configuração |
+
+A opção A exige atualizar ARCHITECTURE depois da aprovação.
+
+<a id="pd-23"></a>
+### PD-23 — Contas do banco · bloqueia a etapa 2
+| Opção | Vantagens | Desvantagens |
+|---|---|---|
+| **A. Separar já: uma conta migra, outra opera (recomendada)** | Uma falha na aplicação não altera o esquema nem apaga auditoria | Mais uma credencial; ajustes no Compose, nos testes e nos volumes locais existentes |
+| B. Manter a conta única por enquanto | Nada muda | A auditoria só com acréscimo não teria garantia no banco; separar depois exige rever permissões de todas as tabelas |
+
+<a id="pd-24"></a>
+### PD-24 — Backup · bloqueia o uso com dados reais
+| Opção | Vantagens | Desvantagens |
+|---|---|---|
+| **A. Cópia diária cifrada, fora do volume e com cópia em outro dispositivo (recomendada)** | Protege contra erro, volume apagado e perda do disco | Exige guardar a chave e testar a restauração |
+| B. Cópia manual | Sem automação | Depende de lembrar |
+| C. Nenhuma | Sem esforço | Perda total com um `down -v` ou falha de disco |
+
+Falta definir por quanto tempo guardar as cópias e quanta perda é aceitável. Na opção A, perde-se até um dia.
 
 ## Decisões técnicas da etapa 1
 

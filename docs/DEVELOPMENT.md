@@ -92,9 +92,159 @@ Detalhes em [TESTING](TESTING.md).
 ## Fluxo de mudança
 
 1. Partir de um requisito de [REQUIREMENTS](REQUIREMENTS.md); se faltar definição, resolver a pendência antes.
-2. Trabalhar em branch curta, com mudança pequena.
+2. Manter a mudança pequena, em `main` ou em branch de teste, conforme o [fluxo Git](#fluxo-git).
 3. Incluir testes e documentação na mesma mudança.
 4. Registrar ADR se a decisão for relevante e difícil de reverter.
-5. Revisar antes de integrar.
+5. Validar e revisar antes do commit em `main`.
 
-Convenção de commits e CI ainda não foram definidos.
+CI ainda não foi definido; a validação é local.
+
+## Fluxo Git
+
+| Situação | Onde trabalhar |
+|---|---|
+| Implementação, correção ou documentação de rotina | Direto em `main` |
+| Teste isolado, experimentação, prova de conceito ou mudança de risco | Branch separada |
+
+- Alteração concluída e validada vira commit em `main` e é publicada em `origin/main`.
+- Não criar branch para toda alteração rotineira.
+- Uma branch de teste só entra em `main` depois de validada e por decisão deliberada.
+- Não fazer force push nem reescrever histórico publicado (`rebase`, `commit --amend` ou `reset` sobre commits já enviados).
+- Mensagens de commit convencionais: `feat:`, `fix:`, `test:`, `docs:`, `refactor:`.
+- Não incluir coautoria automática do Claude: nenhuma linha `Co-Authored-By` gerada pela ferramenta.
+
+### Identidade e autenticação
+
+| Item | Configuração |
+|---|---|
+| Identidade | `Kaymevidal`, definida só no `.git/config` deste repositório |
+| Configuração global do Git | Nenhuma; não usar `git config --global` |
+| Assinatura de commits | Nenhuma, nem GPG nem SSH |
+| Leitura (`fetch`) | HTTPS, sem credencial |
+| Escrita (`push`) | SSH, com deploy key exclusiva de `Kaymevidal/Flow` |
+| Chave privada | `~/.ssh/flow_deploy_ed25519`, protegida por passphrase |
+| Chave pública | Cadastrada nas Deploy keys do repositório no GitHub, com permissão de escrita |
+
+O `core.sshCommand` do repositório já seleciona a chave e valida o servidor por `~/.ssh/flow_known_hosts`. Os comandos abaixo usam essa configuração: não é preciso informar chave nem URL, nem alterar o remoto. A chave privada e a passphrase nunca entram no repositório, em logs ou em conversas com agentes.
+
+Essa configuração não acompanha um novo clone. Para conferi-la:
+
+```bash
+git config --local --get-regexp '^(user|remote\.origin|core\.sshcommand)'
+```
+
+Antes do push, quem desenvolve carrega a chave no `ssh-agent`, por tempo limitado, e digita a passphrase no próprio terminal:
+
+```bash
+ssh-add -l                                  # lista as chaves carregadas
+ssh-add -t 1h ~/.ssh/flow_deploy_ed25519    # carrega por uma hora
+ssh-add -d ~/.ssh/flow_deploy_ed25519       # descarrega antes do prazo
+```
+
+Se `ssh-add` não encontrar o agente, inicie um com `eval "$(ssh-agent -s)"` no mesmo terminal que fará o push.
+
+### Alteração de rotina em `main`
+
+Todos os comandos desta seção e das seguintes partem da raiz do repositório.
+
+1. Conferir a branch e o estado, e atualizar:
+
+   ```bash
+   git switch main
+   git status -sb
+   git fetch --prune origin
+   git merge --ff-only origin/main
+   ```
+
+   Se o avanço direto for recusado, há commits locais e remotos divergentes: veja [Push recusado](#push-recusado).
+
+2. Fazer a alteração e executar os testes:
+
+   ```bash
+   (cd backend && ./mvnw verify)    # exige Docker; veja Testes
+   ```
+
+   Se a mudança for só de documentação, basta revisar o texto e os links.
+
+3. Criar o commit, escolhendo os arquivos pelo nome:
+
+   ```bash
+   git diff
+   git add caminho/do/arquivo
+   git diff --staged
+   git commit -m "feat: descreve a mudança"
+   ```
+
+4. Publicar e [conferir a sincronização](#conferir-a-sincronização):
+
+   ```bash
+   git push origin main
+   ```
+
+### Branch de teste
+
+1. Criar a partir de `main` atualizada (passo 1 acima). O prefixo `teste/` é só um exemplo:
+
+   ```bash
+   git switch -c teste/nome-curto
+   ```
+
+   Os commits seguem as mesmas regras de `main`.
+
+2. Antes de integrar, com tudo em commit, trazer a `main` atual para a branch e testar o resultado combinado:
+
+   ```bash
+   git fetch --prune origin
+   git merge origin/main
+   (cd backend && ./mvnw verify)
+   ```
+
+3. Com os testes aprovados e a integração decidida, voltar para `main` e revisar o que vai entrar:
+
+   ```bash
+   git switch main
+   git merge --ff-only origin/main
+   git log --oneline main..teste/nome-curto
+   git diff main...teste/nome-curto
+   ```
+
+4. Integrar e publicar:
+
+   ```bash
+   git merge --ff-only teste/nome-curto
+   git push origin main
+   git branch -d teste/nome-curto
+   ```
+
+   O `--ff-only` garante que `main` receba exatamente o estado testado. Se for recusado, `main` avançou: volte à branch e repita o passo 2.
+
+Um experimento descartado não é integrado: basta voltar com `git switch main`.
+
+### Conferir a sincronização
+
+```bash
+git fetch --prune origin
+git status -sb
+git rev-list --left-right --count main...origin/main
+```
+
+O esperado é `0  0`. O primeiro número conta commits só locais, ainda sem push; o segundo, commits só remotos.
+
+### Push recusado
+
+| Mensagem | Causa provável | O que fazer |
+|---|---|---|
+| `Permission denied (publickey)` | Chave não carregada no `ssh-agent` | Carregar com `ssh-add` e repetir |
+| `Host key verification failed` | Servidor não confere com `flow_known_hosts` | Parar e comparar com as [impressões digitais do GitHub](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints); não desativar a verificação |
+| `non-fast-forward` ou `fetch first` | `origin/main` tem commits que faltam localmente | Integrar, testar e repetir o push, sem force |
+
+Para integrar commits remotos quando as duas pontas divergiram:
+
+```bash
+git switch main
+git fetch --prune origin
+git log --oneline --left-right main...origin/main
+git merge origin/main
+(cd backend && ./mvnw verify)
+git push origin main
+```

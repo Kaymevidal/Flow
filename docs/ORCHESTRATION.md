@@ -6,6 +6,18 @@
 
 Distribuir tarefas, conceder permissões, respeitar dependências, limitar recursos, acompanhar a execução e controlar a integração. É código determinístico: modelos sugerem a decomposição, mas não decidem permissões nem estados.
 
+## Quem pode publicar e integrar
+
+As restrições de Git deste documento valem para os **agentes automatizados da orquestração futura**, não para a pessoa que opera o projeto.
+
+| Quem | Pode | Não pode |
+|---|---|---|
+| Operador humano | Fazer commits, push e merge, conforme o [fluxo Git](DEVELOPMENT.md#fluxo-git) | — |
+| Agentes automatizados | Implementar, testar, revisar e preparar alterações, dentro das permissões e aprovações recebidas | Publicar alterações ou integrar branches por conta própria |
+
+- Uma aprovação vale só para a ação, o conteúdo e o agente a que foi dada. Não é permanente, não se estende a outras tarefas e não se transfere a outro agente.
+- Até a etapa 7, uma ferramenta assistida só faz commit ou push quando o operador pede isso expressamente na tarefa em curso. A decisão continua sendo do operador, e o pedido não autoriza as tarefas seguintes.
+
 ## Fluxo proposto
 
 ```mermaid
@@ -47,7 +59,7 @@ Cada agente recebe a descrição da tarefa, os critérios de aceite, os contrato
 | Recursos | CPU, memória, disco e tempo máximos |
 | Modelos | Limites de tokens e custo por tarefa e por dia |
 | Credenciais | Nenhuma do desenvolvedor; chamadas ao modelo passam por intermediário do Flow |
-| Git | Agentes não fazem push nem merge |
+| Git | Agentes automatizados não fazem push nem merge; ver [quem pode publicar](#quem-pode-publicar-e-integrar) |
 
 **Uma worktree separa alterações, mas não é barreira de segurança.** Detalhes no [ADR-0010](adr/0010-isolamento-dos-agentes-de-desenvolvimento.md).
 
