@@ -1,0 +1,45 @@
+# Dependências
+
+## Dependências encontradas
+
+**Nenhuma.** Não há manifesto de build nem biblioteca no projeto, e nenhuma foi adicionada.
+
+## Candidatas
+
+Só entram com a stack aprovada e na etapa que precisar delas. Finalidade e alternativas estão em [STACK](STACK.md).
+
+| Dependência | Versão | Licença | Manutenção | Transitivas e riscos |
+|---|---|---|---|---|
+| Spring Boot | 4.2.1 | Apache-2.0 | Ativa | Traz Framework 7.1.1, Jackson 3.1.9 e Tomcat 11.0.30. Exemplos de Boot 3 não valem diretamente |
+| Spring Security | 7.2.1 (BOM) | Não verificada | Ativa | Configuração incorreta é o maior risco |
+| Spring Data JPA | BOM 2026.1.1 | Não verificada | Ativa | Hibernate 7.4.18 (Apache-2.0) |
+| Driver PostgreSQL | 42.7.15 (BOM) | BSD-2-Clause | Ativa | — |
+| Flyway | 12.11.0 (BOM) | Apache-2.0 | Ativa | Não forçar 13.x sobre o BOM; PostgreSQL usa módulo próprio |
+| springdoc-openapi | 3.3.1 | Apache-2.0 | Ativa | Fora do BOM: conferir a cada atualização do Boot |
+| MCP Java SDK | 2.2.1 | MIT, segundo o README | Ativa | Reactor, SLF4J e anotações do Jackson 2.21, enquanto o Boot usa Jackson 3. Conferir a árvore no protótipo |
+| JUnit | 6.1.3 (BOM) | EPL-2.0 | Ativa | Só testes |
+| Mockito | 5.24.0 (BOM) | MIT | Ativa | Só testes |
+| Testcontainers | 2.0.5 (BOM) | MIT | Ativa | Só testes; exige Docker |
+| ArchUnit | 1.5.1 | Apache-2.0 | Ativa | Só testes |
+| React | 19.3.1 | MIT | Não verificada | — |
+| TypeScript | 7.1.2 | Apache-2.0 | Não verificada | Compatibilidade com lint não verificada |
+| Tailwind CSS | 4.3.5 | MIT | Não verificada | — |
+| Vite / Vitest | 8.4.6 / 5.1.2 | MIT | Não verificada | Só desenvolvimento |
+
+"Ativa" significa atividade recente no repositório ou lançamento em dezembro de 2026. **Vulnerabilidades conhecidas não foram verificadas**: isso deve ser feito com uma ferramenta de análise quando houver manifesto.
+
+## Serviços externos
+
+| Serviço | Papel | Condição |
+|---|---|---|
+| ChatGPT e Claude | Clientes MCP | Contas e planos dos fornecedores; servidores remotos precisam ser alcançáveis ([MCP](MCP.md#alcance-de-rede)) |
+| Provedor de modelos | Agente pessoal | Pendente ([PD-11](DECISIONS.md#pd-11)); pode ter custo |
+| FreeLLMAPI | Gateway opcional | MIT; declara-se para experimentação, sem garantia de serviço; termos de cada provedor continuam valendo |
+
+## Regras para adicionar
+
+1. A necessidade é atual e a plataforma não a resolve.
+2. Licença, manutenção e transitivas foram verificadas.
+3. A versão segue o BOM quando ele a gerencia.
+4. Este documento é atualizado na mesma mudança.
+5. Dependência paga ou baseada em créditos exige aprovação expressa.
