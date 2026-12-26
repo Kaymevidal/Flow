@@ -9,34 +9,34 @@
 | [0001](adr/0001-aprovacao-humana-obrigatoria.md) | Aprovação humana obrigatória para alterações feitas por agentes | **Aceita** |
 | [0002](adr/0002-casos-de-uso-compartilhados.md) | REST e MCP compartilham os mesmos casos de uso | **Aceita** |
 | [0003](adr/0003-independencia-de-provedor.md) | Independência de provedor de IA | **Aceita** |
-| [0004](adr/0004-monolito-modular.md) | Monólito modular | Proposta |
-| [0005](adr/0005-backend-java-spring.md) | Backend em Java 21 e Spring Boot | Proposta |
+| [0004](adr/0004-monolito-modular.md) | Monólito modular | **Aceita** |
+| [0005](adr/0005-backend-java-spring.md) | Backend em Java 21 e Spring Boot | **Aceita** |
 | [0006](adr/0006-frontend-react-typescript.md) | Frontend em React e TypeScript | Proposta |
-| [0007](adr/0007-postgresql-flyway.md) | PostgreSQL e Flyway | Proposta |
+| [0007](adr/0007-postgresql-flyway.md) | PostgreSQL e Flyway | **Aceita** |
 | [0008](adr/0008-aprovacao-fora-do-canal-do-modelo.md) | Aprovação imposta pelo servidor, fora do canal do modelo | Proposta |
 | [0009](adr/0009-mcp-versoes-e-sdk.md) | Versões do MCP e SDK | Proposta |
 | [0010](adr/0010-isolamento-dos-agentes-de-desenvolvimento.md) | Isolamento dos agentes de desenvolvimento | Proposta |
 
-As três aceitas registram regras expressas na definição do projeto. As demais aguardam aprovação.
+Os ADRs 0001 a 0003 registram regras expressas na definição do projeto. Os ADRs 0004, 0005 e 0007 foram aprovados com a stack da etapa 1. Os demais aguardam aprovação.
 
 ## Decisões pendentes
 
 "Bloqueia" indica a etapa do [roadmap](ROADMAP.md) que não deve começar sem a resposta.
 
 <a id="pd-01"></a>
-### PD-01 — Backend · bloqueia a etapa 1
-Java 21 com Spring Boot (recomendado), Kotlin com Spring ou TypeScript com Node.js. Análise no [ADR-0005](adr/0005-backend-java-spring.md).
+### PD-01 — Backend · resolvida
+Java 21 com Spring Boot 4.2. Registrada no [ADR-0005](adr/0005-backend-java-spring.md).
 
 <a id="pd-02"></a>
 ### PD-02 — Frontend · bloqueia a etapa 3
-React com TypeScript em SPA (recomendado), Next.js ou páginas renderizadas pelo backend. Análise no [ADR-0006](adr/0006-frontend-react-typescript.md).
+React com TypeScript em SPA (recomendado), Next.js ou páginas renderizadas pelo backend. React com TypeScript já foi indicado como direção; falta aprovar o ADR, que inclui o formato SPA e a ferramenta de build. Análise no [ADR-0006](adr/0006-frontend-react-typescript.md).
 
 <a id="pd-03"></a>
-### PD-03 — Banco de dados e versão · bloqueia a etapa 1
-PostgreSQL 18 (recomendado) ou 17. Análise no [ADR-0007](adr/0007-postgresql-flyway.md).
+### PD-03 — Banco de dados e versão · resolvida
+PostgreSQL 18. Registrada no [ADR-0007](adr/0007-postgresql-flyway.md).
 
 <a id="pd-04"></a>
-### PD-04 — Uma pessoa ou várias · bloqueia a etapa 1
+### PD-04 — Uma pessoa ou várias · bloqueia a etapa 2
 | Opção | Vantagens | Desvantagens |
 |---|---|---|
 | **A. Usuário único, com autenticação (recomendada)** | Menor escopo; atende ao uso pessoal | Abrir a outros exige migração |
@@ -96,7 +96,7 @@ Transcrição local ou por provedor; guardar ou descartar o áudio; responder po
 <a id="pd-13"></a>
 ### PD-13 — Licença e idioma · bloqueia a etapa 0
 - **Licença:** MIT (simples e permissiva), Apache-2.0 (inclui cláusula de patentes) ou nenhuma. Recomendação: MIT, por ser portfólio.
-- **Idioma:** recomenda-se código em inglês e documentação em português, com README em inglês se o público for internacional.
+- **Idioma:** recomenda-se código em inglês e documentação em português, com README em inglês se o público for internacional. A fundação do backend seguiu essa recomendação, sem que ela esteja aprovada.
 
 <a id="pd-14"></a>
 ### PD-14 — Isolamento dos agentes de desenvolvimento · bloqueia a etapa 7
@@ -105,6 +105,23 @@ Worktree com contêiner (recomendado), só worktree ou máquina virtual. Anális
 <a id="pd-15"></a>
 ### PD-15 — Hospedagem de produção
 Somente local ou servidor. Não bloqueia as primeiras etapas, mas está ligada à [PD-09](#pd-09).
+
+## Decisões técnicas da etapa 1
+
+Escolhas reversíveis, que não justificam um ADR.
+
+| Decisão | Motivo |
+|---|---|
+| Um único projeto Maven, com pacote raiz `io.github.kaymevidal.flow` | Segue a estrutura planejada; o nome usa o domínio que a conta do GitHub controla |
+| Nenhum pacote de módulo criado | `identity`, `audit` e `tasks` não estavam no escopo; pacotes vazios simulariam arquitetura |
+| Saúde pelo Spring Boot Actuator | Um módulo próprio repetiria o que ele já oferece |
+| Acesso ao banco por JDBC, sem JPA | Ainda não há entidades; JPA ou Spring Data JDBC será decidido com o primeiro modelo |
+| Variável de banco ausente interrompe a partida | O Spring usaria o texto `${...}` como valor; `RequiredDatabaseSettings` impede isso |
+| Schema `flow` separado do `public` | Valida a primeira migração e isola os dados da aplicação |
+| Histórico do Flyway fixado no schema `public` | Sem isso, o usuário `flow` faria o Flyway procurar o histórico no schema `flow` e a segunda partida falharia |
+| Migrações executadas na partida | Adequado a uma instância local; rever se houver várias instâncias |
+| ArchUnit adiado para o primeiro módulo | Sem módulos, as regras não verificariam nada |
+| JUnit 6, e não 5 | É a versão gerenciada pelo Spring Boot 4.2, com a mesma API Jupiter |
 
 ## Como registrar decisões
 

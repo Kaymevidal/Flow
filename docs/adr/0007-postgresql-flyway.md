@@ -1,6 +1,6 @@
 # ADR-0007 — PostgreSQL e Flyway
 
-**Estado:** Proposta ([PD-03](../DECISIONS.md#pd-03))
+**Estado:** Aceita (aprovada pelo responsável em 2026-12-26)
 
 ## Contexto
 Tarefas, propostas e auditoria são relacionais e precisam de transações.

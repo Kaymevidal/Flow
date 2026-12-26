@@ -1,6 +1,31 @@
 # Estratégia de testes
 
-**Estado: não há testes nem código.** Estratégia proposta, dependente da stack.
+**Estado:** existem testes da fundação do backend. Arquitetura, contrato, interface e ponta a ponta continuam planejados.
+
+## Testes existentes
+
+Executados em `backend/`.
+
+| Comando | O que roda | Docker |
+|---|---|---|
+| `./mvnw test` | Classes `*Test` | Não |
+| `./mvnw verify` | As anteriores e as classes `*IT` | Sim |
+
+| Classe | Verifica |
+|---|---|
+| `HealthEndpointTest` | Partida da aplicação; saúde com banco disponível e indisponível; resposta sem detalhes |
+| `HttpExposureTest` | Endpoints administrativos ausentes; erros sem dados internos; nenhuma outra origem autorizada |
+| `DatabaseSettingsTest` | Configuração vinda do ambiente; recusa quando falta variável |
+| `DatabaseMigrationIT` | Conexão com PostgreSQL 18; migrações aplicadas uma única vez; schema criado |
+| `DatabaseOutageIT` | Com o banco parado, a aplicação segue viva, mas deixa de estar pronta |
+
+Sem Docker, `verify` **falha** em vez de pular testes, para que a ausência não passe por sucesso. O banco simulado dos testes sem Docker só responde à verificação de saúde; ele não comprova conexão nem migração.
+
+Última execução registrada, em 2026-12-26: 17 testes sem Docker e 5 de integração com PostgreSQL 18.7, todos aprovados.
+
+Os testes de integração usam o usuário `flow`, igual ao ambiente local. Isso importa: o PostgreSQL prioriza o schema com o nome do usuário, e outro nome esconderia falhas de resolução de schema.
+
+## Estratégia
 
 | Nível | O que verifica | Ferramentas |
 |---|---|---|

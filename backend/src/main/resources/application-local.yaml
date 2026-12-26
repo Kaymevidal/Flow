@@ -1,0 +1,7 @@
+# Local development: reuses the variables that infra/compose.yaml reads.
+# The path is relative to backend/, the directory the application is started from.
+spring:
+  config:
+    import: "optional:file:../infra/.env[.properties]"
+  datasource:
+    url: ${FLOW_DATABASE_URL:jdbc:postgresql://127.0.0.1:${FLOW_DATABASE_PORT:5432}/flow}

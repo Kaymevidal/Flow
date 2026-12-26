@@ -2,11 +2,26 @@
 
 ## Dependências encontradas
 
-**Nenhuma.** Não há manifesto de build nem biblioteca no projeto, e nenhuma foi adicionada.
+Declaradas em `backend/pom.xml`. Todas as versões vêm do Spring Boot 4.2.1; nenhuma foi fixada à parte.
 
-## Candidatas
+| Dependência | Versão | Uso |
+|---|---|---|
+| `spring-boot-starter-webmvc` | 4.2.1 | Servidor HTTP |
+| `spring-boot-starter-actuator` | 4.2.1 | Verificação de saúde |
+| `spring-boot-starter-jdbc` | 4.2.1 | Conexão com o banco (HikariCP 7.1.0) |
+| `spring-boot-starter-flyway` | 4.2.1 | Migrações na partida |
+| `flyway-database-postgresql` | 12.11.0 | Suporte do Flyway ao PostgreSQL |
+| `postgresql` | 42.7.15 | Driver JDBC |
+| `spring-boot-starter-webmvc-test` | 4.2.1 | Testes: JUnit 6.1.3, AssertJ, Mockito 5.24.0 |
+| `testcontainers-junit-jupiter`, `testcontainers-postgresql` | 2.0.5 | Testes com PostgreSQL real |
 
-Só entram com a stack aprovada e na etapa que precisar delas. Finalidade e alternativas estão em [STACK](STACK.md).
+O Maven Wrapper fixa o Maven 3.10.3 e confere o SHA-256 do pacote baixado.
+
+Não foram adicionados Spring Security, JPA, validação, OpenAPI, ArchUnit nem SDK MCP: nada no código atual precisa deles.
+
+## Avaliação
+
+Inclui as já usadas e as candidatas, que só entram na etapa que precisar delas. Finalidade e alternativas estão em [STACK](STACK.md).
 
 | Dependência | Versão | Licença | Manutenção | Transitivas e riscos |
 |---|---|---|---|---|
@@ -26,7 +41,7 @@ Só entram com a stack aprovada e na etapa que precisar delas. Finalidade e alte
 | Tailwind CSS | 4.3.5 | MIT | Não verificada | — |
 | Vite / Vitest | 8.4.6 / 5.1.2 | MIT | Não verificada | Só desenvolvimento |
 
-"Ativa" significa atividade recente no repositório ou lançamento em dezembro de 2026. **Vulnerabilidades conhecidas não foram verificadas**: isso deve ser feito com uma ferramenta de análise quando houver manifesto.
+"Ativa" significa atividade recente no repositório ou lançamento em dezembro de 2026. **Vulnerabilidades conhecidas não foram verificadas**: falta incluir uma ferramenta de análise, prevista com o CI.
 
 ## Serviços externos
 

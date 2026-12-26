@@ -1,6 +1,6 @@
 # Stack tecnológica
 
-**Nenhuma tecnologia está existente nem confirmada como stack.** A única exceção parcial é o MCP: a definição do projeto manda considerá-lo na integração. Tudo o mais é **proposto**.
+**Em uso** indica o que está no código. **Aprovada** indica decisão tomada, ainda sem uso. O restante é proposto.
 
 Versões consultadas em 2026-12-26 no Maven Central, registro npm, endoflife.date e documentação oficial. As avaliações de desempenho são qualitativas; nada foi medido neste projeto.
 
@@ -8,20 +8,21 @@ Versões consultadas em 2026-12-26 no Maven Central, registro npm, endoflife.dat
 
 | Tecnologia | Camada | Versão de referência | Situação | Quando entra |
 |---|---|---|---|---|
-| Java | Backend | 21 | Proposta | Etapa 1 |
-| Spring Boot | Backend | 4.2.1 | Proposta | Etapa 1 |
-| Maven (Wrapper) | Build | 3.10.3 | Proposta | Etapa 1 |
-| Spring Security | Entrada | 7.2.1 (BOM) | Proposta | Etapa 1 |
-| PostgreSQL | Persistência | 18 | Proposta | Etapa 1 |
-| Flyway | Persistência | 12.11.0 (BOM) | Proposta | Etapa 1 |
+| Java | Backend | 21 | Em uso | Etapa 1 |
+| Spring Boot | Backend | 4.2.1 | Em uso | Etapa 1 |
+| Maven (Wrapper 3.4.0) | Build | 3.10.3 | Em uso | Etapa 1 |
+| Spring Security | Entrada | 7.2.1 (BOM) | Proposta | Etapa 2 |
+| PostgreSQL | Persistência | 18.7 | Em uso | Etapa 1 |
+| Flyway | Persistência | 12.11.0 (BOM) | Em uso | Etapa 1 |
 | Spring Data JPA | Persistência | 2026.1.1 (BOM do Spring Data) | Proposta | Etapa 2 |
 | Jakarta Validation | Entrada | Hibernate Validator 9.1.6 (BOM) | Proposta | Etapa 2 |
 | OpenAPI / Swagger | Entrada | springdoc 3.3.1 | Proposta | Etapa 2 |
-| JUnit, Mockito, Testcontainers | Testes | 6.1.3, 5.24.0, 2.0.5 (BOM) | Proposta | Etapa 1 |
+| JUnit e Testcontainers | Testes | 6.1.3 e 2.0.5 (BOM) | Em uso | Etapa 1 |
+| Mockito | Testes | 5.24.0 (BOM) | Aprovada; disponível, sem uso até haver portas a simular | Etapa 2 |
 | React, TypeScript, Tailwind CSS | Apresentação | 19.3.1, 7.1.2, 4.3.5 | Proposta | Etapa 3 |
 | MCP | Integração | 2026-07-28 e 2025-11-25 | Protocolo a considerar: confirmado. Versões: propostas | Etapa 4 |
 | MCP Java SDK | Integração | 2.2.1 | Proposta | Etapa 4 |
-| Docker e Compose | Infraestrutura | a definir | Proposta | Etapa 1 |
+| Docker e Compose | Infraestrutura | sem versão fixada | Em uso | Etapa 1 |
 
 "BOM" indica a versão gerenciada pelo Spring Boot 4.2.1. Ela prevalece sobre a última publicada.
 
@@ -160,6 +161,7 @@ Acréscimo sugerido: **ArchUnit** 1.5.1, para verificar limites. Spring Modulith
 | Spring AI 2.1.x com Boot 4.2.x | Compatível, segundo a documentação |
 | Spring AI 2.1.1 com MCP SDK 2.2.1 | É a versão declarada |
 | Spring Modulith 2.2.0 | Compilado com Boot 4.2.0 e ArchUnit 1.5.1 |
-| Flyway 12.11.0 com PostgreSQL 18 | Não testado; a documentação atual do Flyway declara verificação até a 18 |
+| Boot 4.2.1, Java 21 e Maven 3.10.3 | Executado neste projeto: compila, testa e inicia |
+| Flyway 12.11.0, driver 42.7.15 e PostgreSQL 18.7 | Executado neste projeto: conecta e migra |
 
-Nenhuma combinação foi executada neste projeto.
+As combinações com Spring AI, MCP e Modulith não foram executadas neste projeto.

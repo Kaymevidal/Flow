@@ -6,6 +6,19 @@
 Flow/
 ├── .gitignore
 ├── README.md
+├── backend/
+│   ├── pom.xml
+│   ├── mvnw, mvnw.cmd, .mvn/wrapper/
+│   └── src/
+│       ├── main/java/io/github/kaymevidal/flow/
+│       ├── main/resources/
+│       │   ├── application.yaml
+│       │   ├── application-local.yaml
+│       │   └── db/migration/
+│       └── test/java/io/github/kaymevidal/flow/
+├── infra/
+│   ├── compose.yaml
+│   └── .env.example
 └── docs/
     ├── *.md
     └── adr/
@@ -15,22 +28,27 @@ Flow/
 |---|---|
 | `README.md` | Entrada do projeto |
 | `.gitignore` | Evita versionar segredos já no primeiro commit |
+| `backend/` | Aplicação Spring Boot e seus testes |
+| `backend/src/main/resources/application.yaml` | Configuração comum a todos os ambientes, sem padrão para o banco |
+| `backend/src/main/resources/application-local.yaml` | Perfil `local`, que lê `infra/.env` |
+| `backend/src/main/resources/db/migration/` | Migrações Flyway |
+| `infra/` | PostgreSQL local em contêiner e modelo de variáveis |
 | `docs/` | Documentação técnica e funcional |
 | `docs/adr/` | Uma decisão por arquivo, com estado próprio |
 
-**Não há pastas de código.** A stack não foi aprovada, e diretórios vazios sugeririam uma implementação inexistente (além de não serem versionados pelo Git).
+**Não há pacotes de módulos.** Eles nascem com o primeiro código de cada módulo; vazios, sugeririam uma implementação inexistente. Testes terminados em `Test` rodam sem Docker; os terminados em `IT` precisam dele.
 
 ## Planejada
 
-Válida se os ADRs 0004 a 0007 forem aceitos. Cada pasta nasce com seu primeiro arquivo útil.
+Evolução prevista. A parte do frontend depende do [ADR-0006](adr/0006-frontend-react-typescript.md). Cada pasta nasce com seu primeiro arquivo útil.
 
 ```text
 Flow/
-├── backend/                     etapa 1
+├── backend/
 │   ├── pom.xml, mvnw, .mvn/
 │   └── src/
 │       ├── main/java/<pacote>/
-│       │   └── <módulo>/
+│       │   └── <módulo>/            a partir da etapa 2
 │       │       ├── domain/
 │       │       ├── application/
 │       │       └── adapter/     rest, mcp, persistence, conforme necessário
@@ -40,7 +58,7 @@ Flow/
 │       └── test/java/<pacote>/  unitários junto do módulo; integration/ e architecture/
 ├── frontend/                    etapa 3
 │   └── src/<funcionalidade>/
-├── infra/                       etapa 1: compose de desenvolvimento; produção depois da PD-15
+├── infra/                       produção depois da PD-15
 ├── scripts/                     só quando houver tarefa repetida que o build não cubra
 └── docs/
 ```
@@ -53,4 +71,4 @@ Flow/
 | `backend/` e `frontend/` separados | Builds e ferramentas diferentes |
 | Configuração por ambiente | Valores padrão no repositório, segredos fora dele |
 
-O nome do pacote raiz está em aberto. Os módulos estão em [ARCHITECTURE](ARCHITECTURE.md#módulos).
+O pacote raiz é `io.github.kaymevidal.flow`. Os módulos estão em [ARCHITECTURE](ARCHITECTURE.md#módulos).

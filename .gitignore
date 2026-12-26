@@ -26,4 +26,7 @@ backups/
 *.log
 tmp/
 
-# As regras de build (target/, node_modules/, dist/) entram junto com cada stack aprovada.
+# Build do backend
+target/
+
+# As regras do frontend (node_modules/, dist/) entram junto com ele.

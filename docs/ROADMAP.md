@@ -5,8 +5,8 @@
 | Etapa | Entrega | Pendências | Concluída quando |
 |---|---|---|---|
 | **0. Fundação** | Documentação; repositório Git; licença; ADRs decididos | [PD-13](DECISIONS.md#pd-13) | Há repositório e decisões registradas |
-| **1. Esqueleto** | Backend inicial, banco, migração, login, auditoria, testes de arquitetura, CI | [PD-01](DECISIONS.md#pd-01), [PD-03](DECISIONS.md#pd-03), [PD-04](DECISIONS.md#pd-04) | Um comando compila e testa tudo |
-| **2. Tarefas** | Tarefas e projetos por REST | [PD-07](DECISIONS.md#pd-07) | RF-01 a RF-08 atendidos na API |
+| **1. Fundação do backend** | Projeto Maven, banco, migração, saúde e testes | — | Um comando compila e testa tudo |
+| **2. Identidade e tarefas** | Login, auditoria, testes de arquitetura, CI; tarefas e projetos por REST | [PD-04](DECISIONS.md#pd-04), [PD-07](DECISIONS.md#pd-07) | RF-01 a RF-08 atendidos na API, com acesso autenticado |
 | **3. Interface** | Uso diário pelo navegador | [PD-02](DECISIONS.md#pd-02) | O Flow é utilizável sem IA |
 | **4. Propostas e MCP** | Mecanismo de aprovação; leitura e propostas por MCP | [PD-05](DECISIONS.md#pd-05), [PD-09](DECISIONS.md#pd-09), [PD-10](DECISIONS.md#pd-10) | ChatGPT e Claude consultam e propõem; os testes de aprovação passam |
 | **5. Agente pessoal** | Planejamento, conflitos e sugestões por texto | [PD-08](DECISIONS.md#pd-08), [PD-11](DECISIONS.md#pd-11) | RF-09 a RF-13 e RF-16 atendidos |
@@ -25,4 +25,13 @@
 - [x] Auditoria e documentação
 - [x] Repositório Git
 - [ ] Licença
-- [ ] Decisão sobre os ADRs 0004 a 0007
+- [x] Decisão sobre os ADRs 0004, 0005 e 0007
+- [ ] Decisão sobre o ADR 0006, necessária só na etapa 3
+
+## Situação da etapa 1
+
+Login, auditoria, testes de arquitetura e CI saíram do escopo desta etapa e passaram para a etapa 2.
+
+- [x] Projeto Maven, configuração, migração e endpoint de saúde
+- [x] Testes sem Docker
+- [x] Testes de integração com PostgreSQL 18

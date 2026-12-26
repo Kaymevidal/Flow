@@ -1,16 +1,28 @@
 # APIs e contratos
 
-**Estado: nenhuma API implementada.** Os contratos abaixo são propostas. Caminhos, campos e códigos não são definitivos enquanto o modelo de tarefa estiver pendente ([PD-07](DECISIONS.md#pd-07)).
+**Estado: só a verificação de saúde está implementada.** Os demais contratos são propostas. Caminhos, campos e códigos não são definitivos enquanto o modelo de tarefa estiver pendente ([PD-07](DECISIONS.md#pd-07)).
 
 ## Visão geral
 
 | Contrato | Consumidor | Estado |
 |---|---|---|
+| Saúde | Pessoa que opera, ferramentas locais | **Existente** |
 | REST | Interface web | Pendente de especificação |
 | Servidor MCP | ChatGPT, Claude e outros clientes | Proposto; ver [MCP](MCP.md) |
 | Porta de modelos | `assistant`, `devagents` | Proposto |
 | Interfaces entre módulos | Módulos internos | Proposto; ver [ARCHITECTURE](ARCHITECTURE.md#contratos-entre-módulos) |
 | Eventos internos | — | Não justificados por enquanto |
+
+## Saúde
+
+| Caminho | Responde | Sucesso | Falha |
+|---|---|---|---|
+| `GET /health/liveness` | A aplicação está no ar? Não consulta o banco | 200 `{"status":"UP"}` | Sem resposta |
+| `GET /health/readiness` | A aplicação e o banco estão disponíveis? | 200 `{"status":"UP"}` | 503 `{"status":"DOWN"}` |
+
+`GET /health` agrega todas as verificações e também lista os nomes dos grupos. Nenhum deles informa causa, versão, endereço ou configuração. São públicos, sem autenticação, e o servidor escuta só em `127.0.0.1` por padrão. Com o banco fora, a resposta de `readiness` pode levar cerca de 5 segundos, o limite de espera por conexão.
+
+Nenhum outro endpoint do Actuator é acessível.
 
 ## REST
 
@@ -30,7 +42,7 @@ Operações por recurso. Os endpoints serão definidos na etapa correspondente.
 ### Convenções propostas
 
 - JSON; datas em ISO 8601.
-- Erros em `application/problem+json` (RFC 9457), sem detalhes internos.
+- Erros em `application/problem+json` (RFC 9457), sem detalhes internos. Já configurado no backend.
 - Listagens sempre paginadas, com limite máximo.
 - Edição com versão, para detectar conflito.
 - Formato validado na entrada; regra de negócio, no domínio.

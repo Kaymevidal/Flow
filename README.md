@@ -2,7 +2,7 @@
 
 Aplicação de produtividade e gerenciamento de tarefas: um ambiente persistente para organizar, planejar e executar atividades, com um agente pessoal que sugere e só altera dados com aprovação explícita.
 
-> **Estado atual: fundação documental.** Ainda não há código, build, testes nem API. Tudo o que está descrito como funcionalidade é requisito, não implementação. Veja a [auditoria inicial](docs/AUDIT.md).
+> **Estado atual: fundação do backend.** A aplicação inicia, conecta ao PostgreSQL, aplica migrações e informa sua saúde. Ainda não há funcionalidades de produto, autenticação nem interface: o que está descrito como funcionalidade é requisito.
 
 ## Objetivo
 
@@ -22,7 +22,29 @@ Aplicação de produtividade e gerenciamento de tarefas: um ambiente persistente
 
 ## Tecnologias
 
-Nenhuma stack foi aprovada ou instalada no projeto. A proposta em avaliação é Java 21 com Spring Boot, React com TypeScript e PostgreSQL, em um monólito modular. Detalhes em [STACK](docs/STACK.md).
+- **Em uso:** Java 21, Spring Boot 4.2, PostgreSQL 18, Flyway, Maven, JUnit, Testcontainers e Docker Compose, em um monólito modular.
+- **Planejado:** interface em React com TypeScript e integração MCP.
+
+Detalhes em [STACK](docs/STACK.md).
+
+## Como executar
+
+Requer JDK 21 e Docker com Compose.
+
+```bash
+cp infra/.env.example infra/.env      # depois defina FLOW_DATABASE_PASSWORD
+docker compose -f infra/compose.yaml up -d --wait
+cd backend
+./mvnw spring-boot:run -Dspring-boot.run.profiles=local
+```
+
+Em outro terminal:
+
+```bash
+curl http://127.0.0.1:8080/health/readiness
+```
+
+Testes e demais comandos em [Desenvolvimento](docs/DEVELOPMENT.md).
 
 ## Documentação
 

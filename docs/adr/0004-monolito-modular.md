@@ -1,6 +1,6 @@
 # ADR-0004 — Monólito modular
 
-**Estado:** Proposta
+**Estado:** Aceita (aprovada pelo responsável em 2026-12-26)
 
 ## Contexto
 Projeto novo, sem código, com um desenvolvedor e vários contextos: tarefas, planejamento, memória, agentes, integrações.

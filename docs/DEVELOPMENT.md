@@ -1,15 +1,14 @@
 # Desenvolvimento
 
-**Ainda não há nada para compilar ou executar.** Os comandos de build entram aqui com o esqueleto do backend.
 
 ## Ambiente
 
 | Ferramenta | Necessária para | Observação |
 |---|---|---|
 | Git | Tudo | Branch principal: `main` |
-| JDK 21 | Backend proposto | — |
-| Maven | Backend proposto | Pelo Wrapper; sem instalação global |
-| Docker com Compose | Banco local e testes | Ver abaixo |
+| JDK 21 | Backend | — |
+| Maven | Backend | Pelo Wrapper (`./mvnw`); sem instalação global |
+| Docker com Compose | Banco local e testes de integração | Ver abaixo |
 | Node.js LTS | Frontend proposto | Só na etapa 3; as linhas 24 e 26 são LTS |
 
 ### Acesso ao Docker
@@ -24,10 +23,60 @@ Os testes de integração precisam de acesso ao daemon. As opções no Linux sã
 
 A escolha altera o sistema e cabe a quem desenvolve.
 
+## Banco de dados local
+
+```bash
+cp infra/.env.example infra/.env      # defina FLOW_DATABASE_PASSWORD
+docker compose -f infra/compose.yaml up -d --wait
+docker compose -f infra/compose.yaml down
+```
+
+`down` preserva os dados. Com `-v`, ele também **apaga o volume** e tudo o que houver no banco. A senha é gravada quando o volume é criado: mudá-la depois no `.env` não altera a do banco. Se a porta 5432 estiver ocupada, ajuste `FLOW_DATABASE_PORT`.
+
+## Aplicação
+
+Em `backend/`:
+
+```bash
+./mvnw spring-boot:run -Dspring-boot.run.profiles=local
+```
+
+O perfil `local` lê `../infra/.env`, então o comando precisa partir de `backend/`. Para executar o pacote sem esse perfil, defina as variáveis no ambiente:
+
+```bash
+./mvnw package
+java -jar target/flow-backend-0.1.0-SNAPSHOT.jar
+```
+
+Verificação: `curl http://127.0.0.1:8080/health/readiness`. A aplicação **não inicia sem o banco**, porque as migrações rodam na partida. Se ele cair depois, a aplicação continua no ar e `readiness` responde 503.
+
+## Migrações
+
+Ficam em `backend/src/main/resources/db/migration`, com nomes como `V2__descricao.sql`, e são aplicadas a cada partida. Não há comando separado. Uma migração já aplicada não é editada: cria-se outra. O histórico fica no schema `public`; objetos da aplicação devem ser criados com o nome completo, como `flow.nome_da_tabela`.
+
+## Testes
+
+```bash
+./mvnw test      # sem Docker
+./mvnw verify    # inclui integração; exige Docker
+```
+
+Detalhes em [TESTING](TESTING.md).
+
 ## Configuração
 
-- Valores vêm de variáveis de ambiente; segredos em `.env` local, já ignorado.
-- Perfis separados de desenvolvimento e produção; o de produção não tem valores padrão para segredos.
+| Variável | Obrigatória | Padrão |
+|---|---|---|
+| `FLOW_DATABASE_URL` | Sim, exceto no perfil `local` | No perfil `local`, o banco do Compose |
+| `FLOW_DATABASE_USERNAME` | Sim | — |
+| `FLOW_DATABASE_PASSWORD` | Sim | — |
+| `FLOW_DATABASE_PORT` | Não; usada só pelo Compose e pelo perfil `local` | `5432` |
+| `FLOW_SERVER_ADDRESS` | Não | `127.0.0.1` |
+| `FLOW_SERVER_PORT` | Não | `8080` |
+
+- Segredos ficam em `infra/.env`, já ignorado, ou no ambiente.
+- Só existe o perfil `local`. A configuração base já serve a outros ambientes, sem padrão para segredos.
+- Os logs são em texto. Para JSON estruturado, defina `LOGGING_STRUCTURED_FORMAT_CONSOLE=ecs`, opção do próprio Spring Boot.
 - O FreeLLMAPI é opcional e nunca pré-requisito para rodar o Flow ou seus testes.
 
 ## Padrões de código

@@ -1,6 +1,27 @@
 # Segurança
 
-**Estado: nenhum controle implementado.** As regras marcadas como confirmadas vêm da definição do projeto; os mecanismos são propostos.
+**Estado: só a base do backend está protegida.** As regras marcadas como confirmadas vêm da definição do projeto; os demais mecanismos são propostos.
+
+## Implementado na etapa 1
+
+| Controle | Como |
+|---|---|
+| Sem credenciais no repositório | Banco configurado por variáveis; `.env` ignorado; `.env.example` sem senha |
+| Falha segura | A partida é interrompida se faltar uma variável do banco |
+| Exposição mínima | Aplicação e PostgreSQL escutam só em `127.0.0.1` |
+| Sem endpoints administrativos | Actuator negado por padrão; só `health`, em leitura e sem detalhes |
+| Erros sem detalhes internos | Sem stack trace, mensagem ou exceção na resposta |
+| Sem CORS | Nenhuma outra origem é autorizada |
+| Banco protegido contra limpeza | `flyway clean` desativado |
+
+## Limitações atuais
+
+- **Não há autenticação.** Hoje só a saúde é exposta, mas nenhum endpoint com dados pode ser criado antes dela.
+- Qualquer programa da própria máquina alcança a aplicação e a porta do banco.
+- A aplicação usa a conta administradora do contêiner, a mesma que aplica migrações. Separar as contas é necessário antes do módulo `audit`.
+- Não há HTTPS, limite de requisições nem análise automática de vulnerabilidades.
+- Se `FLOW_SERVER_ADDRESS` for alterado, a aplicação fica acessível na rede sem proteção.
+- Credenciais nunca devem ir dentro de `FLOW_DATABASE_URL`: a URL pode aparecer nos logs.
 
 ## Regras confirmadas
 

@@ -8,7 +8,7 @@
 - **Pendente**: decisão que precisa ser tomada.
 - **Incompatível**: implementação que contraria um requisito confirmado.
 
-Hoje nenhum requisito está *Existente* e nada é *Incompatível*. Todos os itens numerados abaixo são **Confirmados** e **não implementados**. A coluna "Falta especificar" indica o que ainda está pendente.
+Todos os itens numerados abaixo são **Confirmados**. Nenhum requisito funcional está *Existente* e nada é *Incompatível*. Os requisitos não funcionais começaram a ser atendidos na fundação do backend, sem estar completos. A coluna "Falta especificar" indica o que ainda está pendente.
 
 ## Tarefas e projetos
 

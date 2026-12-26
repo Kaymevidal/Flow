@@ -1,6 +1,6 @@
 # ADR-0005 — Backend em Java 21 e Spring Boot
 
-**Estado:** Proposta ([PD-01](../DECISIONS.md#pd-01))
+**Estado:** Aceita (aprovada pelo responsável em 2026-12-26)
 
 ## Contexto
 Não há código. O backend precisa de REST, segurança, transações e um servidor MCP.

@@ -1,0 +1,54 @@
+# Settings shared by every environment.
+# Database settings have no default on purpose: a missing variable must stop the startup.
+spring:
+  application:
+    name: flow
+  datasource:
+    url: ${FLOW_DATABASE_URL}
+    username: ${FLOW_DATABASE_USERNAME}
+    password: ${FLOW_DATABASE_PASSWORD}
+    hikari:
+      # Bounds how long a request, including the readiness check, waits for the database.
+      connection-timeout: 5000
+  flyway:
+    # Fixed because PostgreSQL would otherwise resolve it from the user name, and the "flow" user would make
+    # Flyway look for its history in the "flow" schema after the first migration creates it.
+    default-schema: public
+    # Never allow the schema to be wiped by the application.
+    clean-disabled: true
+  mvc:
+    problemdetails:
+      enabled: true
+  web:
+    error:
+      include-stacktrace: never
+      include-message: never
+      include-binding-errors: never
+
+server:
+  # Local-first: reachable only from this machine unless explicitly changed.
+  address: ${FLOW_SERVER_ADDRESS:127.0.0.1}
+  port: ${FLOW_SERVER_PORT:8080}
+
+management:
+  endpoints:
+    access:
+      default: none
+    web:
+      base-path: /
+      discovery:
+        enabled: false
+      exposure:
+        include: health
+  endpoint:
+    health:
+      access: read-only
+      show-components: never
+      show-details: never
+      probes:
+        enabled: true
+      group:
+        liveness:
+          include: livenessState
+        readiness:
+          include: readinessState,db

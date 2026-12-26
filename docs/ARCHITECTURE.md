@@ -1,6 +1,17 @@
 # Arquitetura
 
-**Situação: proposta.** Não há arquitetura implementada. São confirmadas apenas as regras dos ADRs [0001](adr/0001-aprovacao-humana-obrigatoria.md), [0002](adr/0002-casos-de-uso-compartilhados.md) e [0003](adr/0003-independencia-de-provedor.md). Os nomes técnicos abaixo são provisórios.
+**Situação:** o monólito modular está aprovado ([ADR-0004](adr/0004-monolito-modular.md)), assim como as regras dos ADRs [0001](adr/0001-aprovacao-humana-obrigatoria.md), [0002](adr/0002-casos-de-uso-compartilhados.md) e [0003](adr/0003-independencia-de-provedor.md). **Nenhum módulo de negócio foi implementado.** Os nomes técnicos abaixo são provisórios.
+
+## O que existe hoje
+
+O backend inicia, conecta ao PostgreSQL, aplica as migrações e informa sua saúde. O pacote raiz contém só a partida da aplicação:
+
+| Classe | Responsabilidade |
+|---|---|
+| `FlowApplication` | Ponto de entrada |
+| `RequiredDatabaseSettings` | Interrompe a partida se faltar configuração do banco |
+
+O restante deste documento descreve o destino, não o estado atual.
 
 ## Visão geral
 
@@ -22,8 +33,8 @@ flowchart TB
 
 | Módulo | Responsabilidade | Não faz | Etapa |
 |---|---|---|---|
-| `identity` | Autenticação; identidade e escopos de pessoas e agentes | Regras de tarefas | 1 |
-| `audit` | Registro de operações, só com acréscimo | Logs técnicos | 1 |
+| `identity` | Autenticação; identidade e escopos de pessoas e agentes | Regras de tarefas | 2 |
+| `audit` | Registro de operações, só com acréscimo | Logs técnicos | 2 |
 | `tasks` | Tarefas, projetos e agrupamentos | Chamar IA | 2 |
 | `approvals` | Propostas, aprovação, expiração e disparo da execução | Conhecer os detalhes de cada alteração | 4 |
 | `planning` | Disponibilidade, conflitos e montagem do dia com regras determinísticas | Alterar tarefas | 5 |

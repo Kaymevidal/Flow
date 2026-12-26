@@ -1,0 +1,23 @@
+# PostgreSQL for local development, reachable only from this machine.
+name: flow
+
+services:
+  database:
+    image: postgres:18.7
+    environment:
+      POSTGRES_DB: flow
+      POSTGRES_USER: ${FLOW_DATABASE_USERNAME:?defina em infra/.env}
+      POSTGRES_PASSWORD: ${FLOW_DATABASE_PASSWORD:?defina em infra/.env}
+    ports:
+      - "127.0.0.1:${FLOW_DATABASE_PORT:-5432}:5432"
+    volumes:
+      # Since version 18 the image keeps its data in a versioned subdirectory of this path.
+      - database-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --username \"$$POSTGRES_USER\" --dbname \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  database-data:
