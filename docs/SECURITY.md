@@ -32,8 +32,22 @@
 | Backup | Fora do repositório, com permissão só para o dono e sem sessões; restauração só em banco novo ([OPERATION](OPERATION.md)) |
 | Entrada | Documento JSON limitado a 200.000 bytes; campos desconhecidos recusados |
 
+## Implementado com a interface
+
+| Controle | Como |
+|---|---|
+| Uma única origem | O Vite serve a interface e repassa só `/session`, `/tasks` e `/health`; o CORS dele também está desligado |
+| Nada guardado no navegador | Sem `localStorage` nem `sessionStorage`; a página não consegue ler o cookie de sessão; a senha nunca vai para a URL |
+| CSRF | Token lido do cookie a cada alteração; uma recusa renova o token e repete uma única vez |
+| Fim da sessão | Um 401 apaga as tarefas da memória e volta ao login. Ao voltar a uma aba, a sessão é conferida de novo |
+| CSP | Em `npm run preview`, só recursos da própria origem e nenhum *frame*. Em `npm run dev` não há CSP, porque impediria a atualização automática |
+| Autorização | Só no servidor; a interface não envia dono de registro |
+
 ## Limitações atuais
 
+- A interface é servida pelo Vite, ferramenta de desenvolvimento, e só na própria máquina. Não deve ser exposta à rede.
+- Outro programa da mesma máquina poderia ocupar o endereço alternativo de `localhost` (IPv4 ou IPv6) na porta da interface e se passar por ela.
+- Se outra pessoa entrar em outra aba, a que continuar visível só percebe quando for ocultada e reaberta. Hoje só é possível criar uma conta.
 - Um login com a senha antiga que ocorra no mesmo instante de `reset-password` pode manter sua sessão. Por isso a [recuperação](OPERATION.md#recuperar-o-acesso) pede o servidor parado.
 - O arquivo de backup não é cifrado; só a permissão o protege.
 - Quem alcança a aplicação e conhece o e-mail pode manter o login em espera, até 15 minutos por vez. Sessões abertas não são afetadas.
@@ -41,7 +55,7 @@
 - A auditoria não registra recusas por excesso de tentativas nem o fim de sessão por inatividade, e ainda não há descarte após 12 meses.
 - A conta do banco pode alterar e apagar a auditoria, e quem gravar nas tabelas de sessão pode forjar uma sessão ([PD-23](DECISIONS.md#pd-23)).
 - Senhas comuns ou vazadas ainda não são recusadas.
-- `Secure` sem HTTPS local ainda não foi testado em navegadores.
+- Cookies `Secure` em `http://localhost` foram testados só no Chrome.
 - Um `user_id` enviado no corpo da conclusão ou da reabertura é ignorado, porque essas rotas não leem o corpo.
 - Qualquer programa da própria máquina alcança a aplicação e a porta do banco.
 - A aplicação usa a conta administradora do contêiner, a mesma que aplica migrações. Separar as contas depende da [PD-23](DECISIONS.md#pd-23).
@@ -205,10 +219,10 @@ Retenção e escopo estão na [PD-21](DECISIONS.md#pd-21). O grafo de módulos e
 | Segredos | `infra/.env`, ignorado pelo Git | Manter, com permissão `600`; cofre ou segredos da plataforma se houver hospedagem ([PD-15](DECISIONS.md#pd-15)) |
 | Cookie de sessão | Não existe | `HttpOnly`, `Secure`, `SameSite=Strict`, sem `Domain`; nenhum token em `localStorage`. Testar `Secure` sem HTTPS local nos navegadores usados |
 | CSRF | Não se aplica, sem sessão | Token em toda alteração, inclusive no login e na saída |
-| CORS | Nenhuma origem autorizada | Manter; na etapa 3, servir interface e API pela mesma origem, com proxy no desenvolvimento |
+| CORS | Nenhuma origem autorizada | Manter; interface e API na mesma origem |
 | Cabeçalho `Host` | Não verificado | Aceitar só nomes esperados, contra *DNS rebinding* |
 | Limite de requisições | Não existe | Login na etapa 2; demais rotas antes de qualquer exposição à rede |
-| Cabeçalhos de segurança | Nenhum configurado | `nosniff`, proteção contra *frames*, `Referrer-Policy` e `Cache-Control: no-store` na API; CSP com a interface; HSTS só com HTTPS |
+| Cabeçalhos de segurança | Nenhum configurado | `nosniff`, proteção contra *frames*, `Referrer-Policy` e `Cache-Control: no-store` na API; CSP também onde a interface for hospedada; HSTS só com HTTPS |
 | Backup | Manual e local, sem cifragem própria | Cópia cifrada fora do volume e teste de restauração antes de guardar dados reais ([PD-24](DECISIONS.md#pd-24)) |
 
 - Cookies **não são isolados por porta** ([RFC 6265](https://www.rfc-editor.org/rfc/rfc6265#section-8.5)): outro serviço no mesmo endereço local pode receber o cookie do Flow, e `SameSite` não separa portas. Por isso o token CSRF é necessário mesmo em uso local.

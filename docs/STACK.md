@@ -21,7 +21,10 @@ Versões consultadas em 2026-12-26 no Maven Central, registro npm, endoflife.dat
 | JUnit e Testcontainers | Testes | 6.1.3 e 2.0.5 (BOM) | Em uso | Etapa 1 |
 | ArchUnit | Testes | 1.5.1 | Em uso | Etapa 2 |
 | Mockito | Testes | 5.24.0 (BOM) | Em uso | Etapa 2 |
-| React, TypeScript, Tailwind CSS | Apresentação | 19.3.1, 7.1.2, 4.3.5 | Proposta | Etapa 3 |
+| React, TypeScript, Tailwind CSS | Apresentação | 19.3.1, 7.1.2, 4.3.5 | Em uso | Etapa 3 |
+| Vite e Node.js | Build da interface | 8.4.6 e 24 LTS | Em uso | Etapa 3 |
+| Vitest, Testing Library e jsdom | Testes | 5.1.2, 16.3.3 e 31.3.0 | Em uso | Etapa 3 |
+| playwright-core | Testes | 1.66.1 | Em uso | Etapa 3 |
 | MCP | Integração | 2026-07-28 e 2025-11-25 | Protocolo a considerar: confirmado. Versões: propostas | Etapa 4 |
 | MCP Java SDK | Integração | 2.2.1 | Proposta | Etapa 4 |
 | Docker e Compose | Infraestrutura | sem versão fixada | Em uso | Etapa 1 |
@@ -89,7 +92,10 @@ Versões consultadas em 2026-12-26 no Maven Central, registro npm, endoflife.dat
 - **Vantagens / desvantagens:** rapidez e pouco CSS / marcação carregada.
 - **Desempenho:** gera só o CSS usado. **Manutenção:** exige componentes para evitar repetição. **Custo:** nenhum; o Tailwind Plus é pago e não é necessário.
 
-Uma ferramenta de build é indispensável. Vite 8.4.6 é a sugestão, com Vitest para testes.
+### Ferramentas
+- **Vite** compila a interface e, no uso local, a serve e repassa as chamadas ao backend. **Vitest** aproveita a mesma configuração.
+- **playwright-core** controla o Chrome já instalado; não baixa navegadores.
+- Não há biblioteca de rotas, de estado nem de componentes: duas telas não justificam.
 
 ## Banco de dados
 

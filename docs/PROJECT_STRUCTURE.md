@@ -16,6 +16,15 @@ Flow/
 │       │   ├── application-local.yaml
 │       │   └── db/migration/
 │       └── test/java/io/github/kaymevidal/flow/
+├── frontend/
+│   ├── package.json, package-lock.json, vite.config.ts, tsconfig.json
+│   ├── index.html, public/
+│   ├── e2e/
+│   └── src/
+│       ├── api/
+│       ├── session/
+│       ├── tasks/
+│       └── test/
 ├── infra/
 │   ├── compose.yaml
 │   └── .env.example
@@ -33,6 +42,10 @@ Flow/
 | `backend/src/main/resources/application.yaml` | Configuração comum a todos os ambientes, sem padrão para o banco |
 | `backend/src/main/resources/application-local.yaml` | Perfil `local`, que lê `infra/.env` |
 | `backend/src/main/resources/db/migration/` | Migrações Flyway |
+| `frontend/src/api/` | Única parte que fala com o backend: chamadas, CSRF, erros e tipos |
+| `frontend/src/session/`, `frontend/src/tasks/` | Telas e estado de cada funcionalidade, com os testes ao lado |
+| `frontend/src/test/` | Apoio aos testes de tela |
+| `frontend/e2e/` | Testes no navegador, com backend e banco reais |
 | `infra/` | PostgreSQL local em contêiner e modelo de variáveis |
 | `scripts/` | Backup, restauração, verificação e o teste desses scripts |
 | `docs/` | Documentação técnica e funcional |
@@ -42,7 +55,7 @@ Os módulos `identity`, `audit` e `tasks` ficam no pacote raiz, cada um com `dom
 
 ## Planejada
 
-Evolução prevista. A parte do frontend depende do [ADR-0006](adr/0006-frontend-react-typescript.md). Cada pasta nasce com seu primeiro arquivo útil.
+Evolução prevista. Cada pasta nasce com seu primeiro arquivo útil.
 
 ```text
 Flow/
@@ -58,7 +71,7 @@ Flow/
 │       │   ├── application.yaml
 │       │   └── db/migration/
 │       └── test/java/<pacote>/  unitários junto do módulo; integration/ e architecture/
-├── frontend/                    etapa 3
+├── frontend/
 │   └── src/<funcionalidade>/
 ├── infra/                       produção depois da PD-15
 ├── scripts/

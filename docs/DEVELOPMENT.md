@@ -9,7 +9,16 @@
 | JDK 21 | Backend | — |
 | Maven | Backend | Pelo Wrapper (`./mvnw`); sem instalação global |
 | Docker com Compose | Banco local e testes de integração | Ver abaixo |
-| Node.js LTS | Frontend proposto | Só na etapa 3; as linhas 24 e 26 são LTS |
+| Node.js 24 LTS | Interface | 24.15 ou mais novo, ou 26; ver abaixo |
+| Google Chrome | Testes no navegador | Usa o instalado em `/usr/bin/google-chrome` |
+
+### Node.js
+
+O pacote do Debian 13 traz a versão 20, antiga demais. O Node pode ficar só na pasta do usuário: baixe o arquivo `linux-x64` em [nodejs.org](https://nodejs.org/dist/latest-v24.x/), confira o SHA-256 com o `SHASUMS256.txt` da mesma página e extraia em `~/.local/opt`. Depois, em cada terminal, ou no `~/.bashrc`, ajuste a versão e execute:
+
+```bash
+export PATH="$HOME/.local/opt/node-v24.24.0-linux-x64/bin:$PATH"
+```
 
 ### Acesso ao Docker
 
@@ -52,6 +61,23 @@ Verificação: `curl http://127.0.0.1:8080/health/readiness`. A aplicação **n�
 
 Para criar a conta, recuperar o acesso, fazer backup ou restaurar, veja [OPERATION](OPERATION.md).
 
+## Interface
+
+Com o backend no ar, em `frontend/`:
+
+```bash
+npm ci                             # na primeira vez e quando as dependências mudarem
+npm run build && npm run preview   # uso diário
+npm run dev                        # desenvolvimento, com atualização automática
+```
+
+Abra <http://localhost:5173>. O Vite serve a interface e repassa `/session`, `/tasks` e `/health` ao backend, de modo que o navegador vê uma única origem e o CORS continua fechado. Os dois modos usam a mesma porta: rode um por vez.
+
+| Variável | Padrão |
+|---|---|
+| `FLOW_FRONTEND_PORT` | `5173` |
+| `FLOW_BACKEND_URL` | `http://127.0.0.1:8080` |
+
 ## Migrações
 
 Ficam em `backend/src/main/resources/db/migration`, com nomes como `V2__descricao.sql`, e são aplicadas a cada partida. Não há comando separado. Uma migração já aplicada não é editada: cria-se outra. O histórico fica no schema `public`; objetos da aplicação devem ser criados com o nome completo, como `flow.nome_da_tabela`.
@@ -61,6 +87,14 @@ Ficam em `backend/src/main/resources/db/migration`, com nomes como `V2__descrica
 ```bash
 ./mvnw test      # sem Docker
 ./mvnw verify    # inclui integração; exige Docker
+```
+
+Em `frontend/`:
+
+```bash
+npm run typecheck
+npm test            # telas, sem backend
+npm run test:e2e    # Chrome, backend e banco reais; exige Docker e ./mvnw package
 ```
 
 Detalhes em [TESTING](TESTING.md).

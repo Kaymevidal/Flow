@@ -2,7 +2,7 @@
 
 Aplicação de produtividade e gerenciamento de tarefas: um ambiente persistente para organizar, planejar e executar atividades, com um agente pessoal que sugere e só altera dados com aprovação explícita.
 
-> **Estado atual: tarefas básicas pela API.** Há login, sessão, auditoria e gerenciamento de tarefas por HTTP. A conta é criada por um comando local, e há scripts de backup e restauração. Ainda não há interface.
+> **Estado atual: tarefas básicas pelo navegador.** Há login, tarefas pendentes e concluídas, prazo e prioridade, em desktop e celular. A conta é criada por um comando local, e há scripts de backup e restauração. Por enquanto, a interface só atende na própria máquina.
 
 ## Objetivo
 
@@ -14,7 +14,7 @@ Aplicação de produtividade e gerenciamento de tarefas: um ambiente persistente
 
 | Funcionalidade | Estado |
 |---|---|
-| Criar, listar, consultar, editar, concluir e reabrir tarefas, com prazo e prioridade | Implementado na API |
+| Criar, listar, consultar, editar, concluir e reabrir tarefas, com prazo e prioridade | Implementado |
 | Excluir tarefas, projetos, agrupamentos e duração estimada | Requisito confirmado, não implementado |
 | Agente pessoal de planejamento, por texto e áudio | Requisito confirmado, não implementado |
 | Aprovação humana antes de qualquer alteração feita por agente | Regra confirmada, não implementada |
@@ -23,14 +23,14 @@ Aplicação de produtividade e gerenciamento de tarefas: um ambiente persistente
 
 ## Tecnologias
 
-- **Em uso:** Java 21, Spring Boot 4.2, Spring Security, Spring Session, PostgreSQL 18, Flyway, Maven, JUnit, Testcontainers e Docker Compose, em um monólito modular.
-- **Planejado:** interface em React com TypeScript e integração MCP.
+- **Em uso:** Java 21, Spring Boot 4.2, Spring Security, Spring Session, PostgreSQL 18, Flyway, Maven, JUnit, Testcontainers e Docker Compose, em um monólito modular; React, TypeScript, Tailwind CSS e Vite na interface.
+- **Planejado:** integração MCP.
 
 Detalhes em [STACK](docs/STACK.md).
 
 ## Como executar
 
-Requer JDK 21 e Docker com Compose.
+Requer JDK 21, Docker com Compose e [Node.js 24](docs/DEVELOPMENT.md#nodejs).
 
 ```bash
 cp infra/.env.example infra/.env      # depois defina FLOW_DATABASE_PASSWORD
@@ -39,13 +39,15 @@ cd backend
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=local
 ```
 
-Em outro terminal:
+Em outro terminal, a partir da raiz:
 
 ```bash
-curl http://127.0.0.1:8080/health/readiness
+cd frontend
+npm ci
+npm run build && npm run preview
 ```
 
-Para criar a conta e entrar, veja [Operação](docs/OPERATION.md). Testes e demais comandos em [Desenvolvimento](docs/DEVELOPMENT.md).
+Abra <http://localhost:5173>. Para criar a conta, veja [Operação](docs/OPERATION.md). Testes e demais comandos em [Desenvolvimento](docs/DEVELOPMENT.md).
 
 ## Documentação
 

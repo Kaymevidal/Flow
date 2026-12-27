@@ -1,8 +1,10 @@
 # Estratégia de testes
 
-**Estado:** existem testes da fundação, de identidade, auditoria, tarefas e arquitetura. Interface e ponta a ponta com navegador continuam planejados.
+**Estado:** existem testes do backend, da interface e de ponta a ponta com navegador.
 
 ## Testes existentes
+
+### Backend
 
 Executados em `backend/`.
 
@@ -36,6 +38,20 @@ Sem Docker, `verify` **falha** em vez de pular testes, para que a ausência não
 
 Os testes de integração usam o usuário `flow`, igual ao ambiente local. Isso importa: o PostgreSQL prioriza o schema com o nome do usuário, e outro nome esconderia falhas de resolução de schema.
 
+### Interface
+
+Executados em `frontend/`.
+
+| Comando | O que roda | Docker |
+|---|---|---|
+| `npm run typecheck` | Verificação de tipos | Não |
+| `npm test` | Telas e comunicação com a API, com respostas simuladas | Não |
+| `npm run test:e2e` | Chrome real, interface compilada, backend empacotado e PostgreSQL descartável | Sim |
+
+Os testes de ponta a ponta usam o JAR existente: rode `./mvnw package` antes se o backend mudou. Eles usam portas livres e não tocam no banco local. Cobrem login, cookies, CSRF, saída, sessão encerrada, tarefas, conflito entre abas, isolamento, queda do backend, teclado, contraste, 390 e 320 px. O Chrome sem janela não muda a visibilidade das abas; nesse caso, o teste dispara o evento.
+
+Última execução registrada, em 2026-12-27: 103 testes de tela e 21 de ponta a ponta, todos aprovados.
+
 ## Estratégia
 
 | Nível | O que verifica | Ferramentas |
@@ -45,7 +61,7 @@ Os testes de integração usam o usuário `flow`, igual ao ambiente local. Isso 
 | Arquitetura | Direção das dependências, ausência de ciclos, limites dos módulos | ArchUnit |
 | Contrato | REST e ferramentas MCP: esquemas, erros, versões | Testes HTTP; suíte de conformidade do MCP |
 | Interface | Comportamento de componentes | Vitest |
-| Ponta a ponta | Poucos fluxos críticos | A definir na etapa 3 |
+| Ponta a ponta | Fluxos críticos, com servidor e banco reais | playwright-core com o Chrome instalado |
 
 ## Casos obrigatórios da aprovação
 

@@ -11,13 +11,13 @@
 | [0003](adr/0003-independencia-de-provedor.md) | Independência de provedor de IA | **Aceita** |
 | [0004](adr/0004-monolito-modular.md) | Monólito modular | **Aceita** |
 | [0005](adr/0005-backend-java-spring.md) | Backend em Java 21 e Spring Boot | **Aceita** |
-| [0006](adr/0006-frontend-react-typescript.md) | Frontend em React e TypeScript | Proposta |
+| [0006](adr/0006-frontend-react-typescript.md) | Frontend em React e TypeScript | **Aceita** |
 | [0007](adr/0007-postgresql-flyway.md) | PostgreSQL e Flyway | **Aceita** |
 | [0008](adr/0008-aprovacao-fora-do-canal-do-modelo.md) | Aprovação imposta pelo servidor, fora do canal do modelo | Proposta |
 | [0009](adr/0009-mcp-versoes-e-sdk.md) | Versões do MCP e SDK | Proposta |
 | [0010](adr/0010-isolamento-dos-agentes-de-desenvolvimento.md) | Isolamento dos agentes de desenvolvimento | Proposta |
 
-Os ADRs 0001 a 0003 registram regras expressas na definição do projeto. Os ADRs 0004, 0005 e 0007 foram aprovados com a stack da etapa 1. Os demais aguardam aprovação.
+Os ADRs 0001 a 0003 registram regras expressas na definição do projeto. Os ADRs 0004, 0005 e 0007 foram aprovados com a stack da etapa 1, e o 0006, ao iniciar a interface. Os demais aguardam aprovação.
 
 ## Decisões pendentes
 
@@ -28,8 +28,8 @@ Os ADRs 0001 a 0003 registram regras expressas na definição do projeto. Os ADR
 Java 21 com Spring Boot 4.2. Registrada no [ADR-0005](adr/0005-backend-java-spring.md).
 
 <a id="pd-02"></a>
-### PD-02 — Frontend · bloqueia a etapa 3
-React com TypeScript em SPA (recomendado), Next.js ou páginas renderizadas pelo backend. React com TypeScript já foi indicado como direção; falta aprovar o ADR, que inclui o formato SPA e a ferramenta de build. Análise no [ADR-0006](adr/0006-frontend-react-typescript.md).
+### PD-02 — Frontend · resolvida
+SPA em React com TypeScript. Registrada no [ADR-0006](adr/0006-frontend-react-typescript.md).
 
 <a id="pd-03"></a>
 ### PD-03 — Banco de dados e versão · resolvida

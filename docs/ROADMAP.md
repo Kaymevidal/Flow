@@ -7,7 +7,7 @@
 | **0. Fundação** | Documentação; repositório Git; licença; ADRs decididos | [PD-13](DECISIONS.md#pd-13) | Há repositório e decisões registradas |
 | **1. Fundação do backend** | Projeto Maven, banco, migração, saúde e testes | — | Um comando compila e testa tudo |
 | **2. Identidade e tarefas** | Login, auditoria, testes de arquitetura, CI; tarefas e projetos por REST | [PD-04](DECISIONS.md#pd-04), [PD-07](DECISIONS.md#pd-07) | RF-01 a RF-08 atendidos na API, com acesso autenticado |
-| **3. Interface** | Uso diário pelo navegador | [PD-02](DECISIONS.md#pd-02) | O Flow é utilizável sem IA |
+| **3. Interface** | Uso diário pelo navegador | — | O Flow é utilizável sem IA |
 | **4. Propostas e MCP** | Mecanismo de aprovação; leitura e propostas por MCP | [PD-05](DECISIONS.md#pd-05), [PD-09](DECISIONS.md#pd-09), [PD-10](DECISIONS.md#pd-10) | ChatGPT e Claude consultam e propõem; os testes de aprovação passam |
 | **5. Agente pessoal** | Planejamento, conflitos e sugestões por texto | [PD-08](DECISIONS.md#pd-08), [PD-11](DECISIONS.md#pd-11) | RF-09 a RF-13 e RF-16 atendidos |
 | **6. Memória e áudio** | Memória revisável; entrada por áudio | [PD-06](DECISIONS.md#pd-06), [PD-12](DECISIONS.md#pd-12) | RF-14 e RF-15 atendidos |
@@ -26,7 +26,14 @@
 - [x] Repositório Git
 - [ ] Licença
 - [x] Decisão sobre os ADRs 0004, 0005 e 0007
-- [ ] Decisão sobre o ADR 0006, necessária só na etapa 3
+- [x] Decisão sobre o ADR 0006
+
+## Situação da etapa 3
+
+- [x] Login, saída e sessão pelo navegador
+- [x] Listar, criar, editar, concluir e reabrir tarefas
+- [ ] Servir a interface sem as ferramentas de desenvolvimento
+- [ ] Exclusão, projetos e duração estimada, que dependem da etapa 2
 
 ## Situação da etapa 2
 

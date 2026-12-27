@@ -21,6 +21,22 @@ Declaradas em `backend/pom.xml`. As versões vêm do Spring Boot 4.2.1, exceto B
 
 O Maven Wrapper fixa o Maven 3.10.3 e confere o SHA-256 do pacote baixado.
 
+### Interface
+
+Declaradas em `frontend/package.json`, com versões exatas, e travadas em `package-lock.json`. Só `react` e `react-dom` chegam ao navegador.
+
+| Dependência | Versão | Uso |
+|---|---|---|
+| `react`, `react-dom` | 19.3.1 | Interface |
+| `vite`, `@vitejs/plugin-react` | 8.4.6, 6.4.0 | Build e servidor local |
+| `typescript`, `@types/react`, `@types/react-dom` | 7.1.2, 19.3.4, 19.3.0 | Tipos |
+| `tailwindcss`, `@tailwindcss/vite` | 4.3.5 | Estilos |
+| `vitest`, `jsdom` | 5.1.2, 31.3.0 | Testes de tela |
+| `@testing-library/react`, `dom`, `user-event` | 16.3.3, 10.4.2, 14.6.15 | Testes de tela |
+| `playwright-core` | 1.66.1 | Testes no Chrome instalado |
+
+O `.npmrc` do projeto impede que pacotes executem scripts ao instalar.
+
 Não foram adicionados JPA, validação, OpenAPI nem SDK MCP: nada no código atual precisa deles.
 
 ## Avaliação
@@ -40,12 +56,14 @@ Inclui as já usadas e as candidatas, que só entram na etapa que precisar delas
 | Mockito | 5.24.0 (BOM) | MIT | Ativa | Só testes |
 | Testcontainers | 2.0.5 (BOM) | MIT | Ativa | Só testes; exige Docker |
 | ArchUnit | 1.5.1 | Apache-2.0 | Ativa | Só testes |
-| React | 19.3.1 | MIT | Não verificada | — |
-| TypeScript | 7.1.2 | Apache-2.0 | Não verificada | Compatibilidade com lint não verificada |
-| Tailwind CSS | 4.3.5 | MIT | Não verificada | — |
-| Vite / Vitest | 8.4.6 / 5.1.2 | MIT | Não verificada | Só desenvolvimento |
+| React | 19.3.1 | MIT | Ativa | — |
+| TypeScript | 7.1.2 | Apache-2.0 | Ativa | Compatibilidade com lint não verificada |
+| Tailwind CSS | 4.3.5 | MIT | Ativa | Só no build |
+| Vite / Vitest | 8.4.6 / 5.1.2 | MIT | Ativa | Só desenvolvimento |
+| jsdom, Testing Library | 31.3.0, 16.3.3 | MIT | Ativa | Só testes |
+| playwright-core | 1.66.1 | Apache-2.0 | Ativa | Só testes; usa o Chrome instalado |
 
-"Ativa" significa atividade recente no repositório ou lançamento em dezembro de 2026. **Vulnerabilidades conhecidas não foram verificadas**: falta incluir uma ferramenta de análise, prevista com o CI.
+"Ativa" significa atividade recente no repositório ou lançamento recente. Em 2026-12-27, `npm audit` não apontou vulnerabilidades na interface. **As do backend não foram verificadas**: falta incluir uma ferramenta de análise, prevista com o CI.
 
 ## Serviços externos
 
