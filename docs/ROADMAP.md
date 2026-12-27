@@ -33,10 +33,12 @@
 - [x] Login, sessão, isolamento por usuário e auditoria básica
 - [x] Testes de arquitetura
 - [x] Criar, listar, consultar, editar e concluir tarefas
-- [ ] Criação da primeira conta ([PD-18](DECISIONS.md#pd-18))
+- [x] Criação da primeira conta e recuperação de acesso ([PD-18](DECISIONS.md#pd-18))
+- [x] Reabertura de tarefas
+- [x] Backup manual e restauração
 - [ ] Contas separadas do banco e descarte da auditoria ([PD-23](DECISIONS.md#pd-23))
-- [ ] Backup, antes de usar dados reais ([PD-24](DECISIONS.md#pd-24))
-- [ ] Exclusão e reabertura de tarefas, projetos, duração estimada e CI
+- [ ] Agendamento, cifragem e guarda dos backups ([PD-24](DECISIONS.md#pd-24))
+- [ ] Exclusão de tarefas, projetos, duração estimada e CI
 
 ## Situação da etapa 1
 

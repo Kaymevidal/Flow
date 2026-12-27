@@ -67,13 +67,11 @@ A regra confirmada cobre ações "que modifiquem os dados". Falta decidir se gra
 
 <a id="pd-07"></a>
 ### PD-07 — Modelo de tarefa · parcialmente resolvida
-**Definido pelo responsável em 2026-12-27:** prazo opcional; prioridade baixa, normal ou alta; marcação de conclusão. Projetos, subtarefas e recorrência ficam fora do primeiro incremento.
+**Definido pelo responsável em 2026-12-27:** prazo opcional, só com data; prioridade baixa, normal ou alta; conclusão e reabertura. Projetos, subtarefas e recorrência ficam fora do primeiro incremento.
 
-**Adotado na implementação, aguardando confirmação:** só o título é obrigatório; o prazo é uma data, sem hora; a prioridade padrão é normal. Ainda não é possível reabrir nem excluir uma tarefa.
+**Adotado na implementação, aguardando confirmação:** só o título é obrigatório, e a prioridade padrão é normal.
 
-Bloqueia só a parte de tarefas e projetos; identidade e auditoria não dependem dela.
-
-Precisam de resposta: campos obrigatórios; estados e transições; escala de prioridade; prazo com ou sem hora; subtarefas; o que é um agrupamento; recorrência; exclusão. Para exclusão, recomenda-se lixeira com restauração e exclusão permanente como ação separada.
+Precisam de resposta: subtarefas; o que é um agrupamento; recorrência; exclusão. O prazo com hora poderá ser reavaliado conforme o uso. Para exclusão, recomenda-se lixeira com restauração e exclusão permanente como ação separada.
 
 <a id="pd-08"></a>
 ### PD-08 — Disponibilidade e compromissos · bloqueia a etapa 5
@@ -139,7 +137,9 @@ Nas duas opções, a referência interna é um UUID, e o identificador de entrad
 Recomenda-se reavaliar um segundo fator ou passkey antes de expor o Flow à rede.
 
 <a id="pd-18"></a>
-### PD-18 — Primeira conta e recuperação de acesso · bloqueia a etapa 2
+### PD-18 — Primeira conta e recuperação de acesso · resolvida
+**Aprovada pelo responsável em 2026-12-27:** opção A. O comando só cria a primeira conta; contas adicionais dependem de nova decisão. Uso em [OPERATION](OPERATION.md#conta).
+
 | Opção | Vantagens | Desvantagens |
 |---|---|---|
 | **A. Comando local, para criar a conta e redefinir a senha (recomendada)** | Nada exposto na rede; dispensa e-mail | Exige acesso à máquina; não atende a terceiros |
@@ -205,7 +205,9 @@ A opção A exige atualizar ARCHITECTURE depois da aprovação.
 | B. Manter a conta única por enquanto | Nada muda | A auditoria só com acréscimo não teria garantia no banco; separar depois exige rever permissões de todas as tabelas |
 
 <a id="pd-24"></a>
-### PD-24 — Backup · bloqueia o uso com dados reais
+### PD-24 — Backup · parcialmente resolvida
+**Definido pelo responsável em 2026-12-27:** backup manual e local, sem envio automático nem exclusão automática. Uso em [OPERATION](OPERATION.md#backup). Continuam em aberto o agendamento, a cifragem do próprio arquivo e o tempo de guarda.
+
 | Opção | Vantagens | Desvantagens |
 |---|---|---|
 | **A. Cópia diária cifrada, fora do volume e com cópia em outro dispositivo (recomendada)** | Protege contra erro, volume apagado e perda do disco | Exige guardar a chave e testar a restauração |

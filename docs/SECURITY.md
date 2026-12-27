@@ -28,18 +28,21 @@
 | Isolamento | Toda consulta de tarefa usa usuário e identificador; tarefa alheia responde o mesmo 404 da inexistente |
 | Auditoria | Só metadados, na mesma transação da alteração |
 | *DNS rebinding* | Só responde aos nomes em `FLOW_ALLOWED_HOSTS` |
+| Conta e recuperação | Só por comando local, com terminal interativo; sem rota, porta ou componente no servidor. A troca de senha, o fim das sessões e a auditoria são uma única transação |
+| Backup | Fora do repositório, com permissão só para o dono e sem sessões; restauração só em banco novo ([OPERATION](OPERATION.md)) |
 | Entrada | Documento JSON limitado a 200.000 bytes; campos desconhecidos recusados |
 
 ## Limitações atuais
 
-- **Não há como criar a primeira conta** fora dos testes, até a decisão da [PD-18](DECISIONS.md#pd-18).
+- Um login com a senha antiga que ocorra no mesmo instante de `reset-password` pode manter sua sessão. Por isso a [recuperação](OPERATION.md#recuperar-o-acesso) pede o servidor parado.
+- O arquivo de backup não é cifrado; só a permissão o protege.
 - Quem alcança a aplicação e conhece o e-mail pode manter o login em espera, até 15 minutos por vez. Sessões abertas não são afetadas.
 - Não há limite global de tentativas por período; cada falha grava um registro de auditoria.
 - A auditoria não registra recusas por excesso de tentativas nem o fim de sessão por inatividade, e ainda não há descarte após 12 meses.
 - A conta do banco pode alterar e apagar a auditoria, e quem gravar nas tabelas de sessão pode forjar uma sessão ([PD-23](DECISIONS.md#pd-23)).
 - Senhas comuns ou vazadas ainda não são recusadas.
 - `Secure` sem HTTPS local ainda não foi testado em navegadores.
-- Um `user_id` enviado no corpo da conclusão é ignorado, porque essa rota não lê o corpo.
+- Um `user_id` enviado no corpo da conclusão ou da reabertura é ignorado, porque essas rotas não leem o corpo.
 - Qualquer programa da própria máquina alcança a aplicação e a porta do banco.
 - A aplicação usa a conta administradora do contêiner, a mesma que aplica migrações. Separar as contas depende da [PD-23](DECISIONS.md#pd-23).
 - Não há HTTPS, limite de requisições nem análise automática de vulnerabilidades.
@@ -206,7 +209,7 @@ Retenção e escopo estão na [PD-21](DECISIONS.md#pd-21). O grafo de módulos e
 | Cabeçalho `Host` | Não verificado | Aceitar só nomes esperados, contra *DNS rebinding* |
 | Limite de requisições | Não existe | Login na etapa 2; demais rotas antes de qualquer exposição à rede |
 | Cabeçalhos de segurança | Nenhum configurado | `nosniff`, proteção contra *frames*, `Referrer-Policy` e `Cache-Control: no-store` na API; CSP com a interface; HSTS só com HTTPS |
-| Backup | Não existe; os dados estão em um único volume Docker | Cópia cifrada fora do volume e teste de restauração antes de guardar dados reais ([PD-24](DECISIONS.md#pd-24)) |
+| Backup | Manual e local, sem cifragem própria | Cópia cifrada fora do volume e teste de restauração antes de guardar dados reais ([PD-24](DECISIONS.md#pd-24)) |
 
 - Cookies **não são isolados por porta** ([RFC 6265](https://www.rfc-editor.org/rfc/rfc6265#section-8.5)): outro serviço no mesmo endereço local pode receber o cookie do Flow, e `SameSite` não separa portas. Por isso o token CSRF é necessário mesmo em uso local.
 - O Spring Security, ao ser adicionado, exige autenticação em todas as rotas por padrão. Os endpoints de saúde precisam de liberação explícita, e os testes atuais devem continuar passando.

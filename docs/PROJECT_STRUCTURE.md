@@ -19,6 +19,7 @@ Flow/
 ├── infra/
 │   ├── compose.yaml
 │   └── .env.example
+├── scripts/
 └── docs/
     ├── *.md
     └── adr/
@@ -33,6 +34,7 @@ Flow/
 | `backend/src/main/resources/application-local.yaml` | Perfil `local`, que lê `infra/.env` |
 | `backend/src/main/resources/db/migration/` | Migrações Flyway |
 | `infra/` | PostgreSQL local em contêiner e modelo de variáveis |
+| `scripts/` | Backup, restauração, verificação e o teste desses scripts |
 | `docs/` | Documentação técnica e funcional |
 | `docs/adr/` | Uma decisão por arquivo, com estado próprio |
 
@@ -59,7 +61,7 @@ Flow/
 ├── frontend/                    etapa 3
 │   └── src/<funcionalidade>/
 ├── infra/                       produção depois da PD-15
-├── scripts/                     só quando houver tarefa repetida que o build não cubra
+├── scripts/
 └── docs/
 ```
 

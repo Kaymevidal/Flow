@@ -2,7 +2,7 @@
 
 Aplicação de produtividade e gerenciamento de tarefas: um ambiente persistente para organizar, planejar e executar atividades, com um agente pessoal que sugere e só altera dados com aprovação explícita.
 
-> **Estado atual: tarefas básicas pela API.** Há login, sessão, auditoria e gerenciamento de tarefas por HTTP. Ainda não há interface nem uma forma de criar a primeira conta ([PD-18](docs/DECISIONS.md#pd-18)), então o uso real depende dessa decisão.
+> **Estado atual: tarefas básicas pela API.** Há login, sessão, auditoria e gerenciamento de tarefas por HTTP. A conta é criada por um comando local, e há scripts de backup e restauração. Ainda não há interface.
 
 ## Objetivo
 
@@ -14,7 +14,7 @@ Aplicação de produtividade e gerenciamento de tarefas: um ambiente persistente
 
 | Funcionalidade | Estado |
 |---|---|
-| Criar, listar, consultar, editar e concluir tarefas, com prazo e prioridade | Implementado na API |
+| Criar, listar, consultar, editar, concluir e reabrir tarefas, com prazo e prioridade | Implementado na API |
 | Excluir tarefas, projetos, agrupamentos e duração estimada | Requisito confirmado, não implementado |
 | Agente pessoal de planejamento, por texto e áudio | Requisito confirmado, não implementado |
 | Aprovação humana antes de qualquer alteração feita por agente | Regra confirmada, não implementada |
@@ -45,7 +45,7 @@ Em outro terminal:
 curl http://127.0.0.1:8080/health/readiness
 ```
 
-Testes e demais comandos em [Desenvolvimento](docs/DEVELOPMENT.md).
+Para criar a conta e entrar, veja [Operação](docs/OPERATION.md). Testes e demais comandos em [Desenvolvimento](docs/DEVELOPMENT.md).
 
 ## Documentação
 
@@ -56,7 +56,7 @@ Testes e demais comandos em [Desenvolvimento](docs/DEVELOPMENT.md).
 | As tecnologias | [Stack](docs/STACK.md) · [Dependências](docs/DEPENDENCIES.md) |
 | Os contratos | [API](docs/API.md) · [MCP](docs/MCP.md) |
 | A IA | [Agentes](docs/AI_AGENTS.md) · [Orquestração](docs/ORCHESTRATION.md) |
-| A engenharia | [Segurança](docs/SECURITY.md) · [Testes](docs/TESTING.md) · [Desenvolvimento](docs/DEVELOPMENT.md) |
+| A engenharia | [Segurança](docs/SECURITY.md) · [Testes](docs/TESTING.md) · [Desenvolvimento](docs/DEVELOPMENT.md) · [Operação](docs/OPERATION.md) |
 | O ponto de partida | [Auditoria inicial](docs/AUDIT.md) |
 
 ## Licença

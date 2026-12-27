@@ -6,15 +6,15 @@
 
 | Módulo | Implementado |
 |---|---|
-| `identity` | Conta, login, limite de tentativas, sessão e `CurrentUser` |
+| `identity` | Conta, login, limite de tentativas, sessão, `CurrentUser` e `AccountCommands`, os comandos locais de conta |
 | `audit` | `AuditTrail`, só com acréscimo e na transação de quem chama |
-| `tasks` | Criar, listar, consultar, editar e concluir |
+| `tasks` | Criar, listar, consultar, editar, concluir e reabrir |
 
 O que fica direto no pacote do módulo é sua interface pública. O pacote raiz contém a partida e o que liga os módulos:
 
 | Classe | Responsabilidade |
 |---|---|
-| `FlowApplication` | Ponto de entrada |
+| `FlowApplication` | Ponto de entrada: o servidor ou, sem servidor web, um comando de conta |
 | `RequiredDatabaseSettings` | Interrompe a partida se faltar configuração do banco |
 | `TimeConfiguration` | Relógio injetável, na precisão do PostgreSQL |
 | `JsonConfiguration` | Recusa valores JSON do tipo errado |

@@ -10,6 +10,7 @@ Executados em `backend/`.
 |---|---|---|
 | `./mvnw test` | Classes `*Test` | Não |
 | `./mvnw verify` | As anteriores e as classes `*IT` | Sim |
+| `../scripts/test-backup.sh` | Backup, restauração, recusas e falhas, em projeto Docker descartável | Sim |
 
 | Classe | Verifica |
 |---|---|
@@ -19,17 +20,19 @@ Executados em `backend/`.
 | `ArchitectureTest` | Direção das camadas, independência de `identity` e `audit`, ausência de ciclos |
 | `identity/`, `tasks/` (`*Test`) | Regras de domínio, casos de uso e contrato REST |
 | `SessionIT`, `SessionLimitsIT` | Login, saída, CSRF, fixação, expiração e limite de tentativas |
+| `AccountCommandLineTest`, `AccountCommandIT`, `AccountCommandProcessIT` | Comandos de conta: diálogo, efeitos no banco e processo real sem terminal |
 | `AuditIT` | Registros e atomicidade |
 | `AuthenticatedExposureIT` | Endpoints administrativos ausentes também para quem entrou |
 | `TaskPersistenceIT` | Persistência, concorrência e restrições do banco |
 | `TaskIsolationIT` | Casos negativos entre dois usuários, por HTTP real |
+| `TaskStatusRaceIT` | Conclusão e reabertura simultâneas |
 | `TaskLifecycleIT` | Uso completo de tarefas, por HTTP real |
 | `DatabaseMigrationIT` | Conexão com PostgreSQL 18; migrações aplicadas uma única vez; schema criado |
 | `DatabaseOutageIT` | Com o banco parado, a aplicação segue viva, mas deixa de estar pronta |
 
 Sem Docker, `verify` **falha** em vez de pular testes, para que a ausência não passe por sucesso. O banco simulado dos testes sem Docker só responde à verificação de saúde; ele não comprova conexão nem migração.
 
-Última execução registrada, em 2026-12-27: 146 testes sem Docker e 101 de integração com PostgreSQL 18.7, todos aprovados.
+Última execução registrada, em 2026-12-27: 185 testes sem Docker e 131 de integração com PostgreSQL 18.7, todos aprovados.
 
 Os testes de integração usam o usuário `flow`, igual ao ambiente local. Isso importa: o PostgreSQL prioriza o schema com o nome do usuário, e outro nome esconderia falhas de resolução de schema.
 

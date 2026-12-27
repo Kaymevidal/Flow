@@ -30,7 +30,7 @@ Nenhum outro endpoint do Actuator é acessível.
 | Operação | Sucesso | Falhas |
 |---|---|---|
 | `POST /session` com `{"email","password"}` | 204 e cookie `SESSION` | 400, 401, 403, 429 |
-| `GET /session` | 200 `{"id","email"}` | 401 |
+| `GET /session` | 200 `{"id","name","email"}` | 401 |
 | `DELETE /session` | 204 | 401, 403 |
 
 - **CSRF:** toda alteração, inclusive entrar e sair, exige o cabeçalho `X-XSRF-TOKEN` com o valor do cookie `XSRF-TOKEN`. Para obtê-lo antes do login, chame `GET /session`: ele entrega o cookie mesmo ao responder 401. O token muda ao entrar e ao sair.
@@ -46,7 +46,8 @@ Nenhum outro endpoint do Actuator é acessível.
 | `GET /tasks?status=&page=0&size=20` | 200 `{"items","page","size","totalItems"}` | 400 |
 | `GET /tasks/{id}` | 200 e a tarefa | 400, 404 |
 | `PUT /tasks/{id}` | 200 e a tarefa | 400, 404, 409 |
-| `POST /tasks/{id}/completion` | 200 e a tarefa | 400, 404 |
+| `POST /tasks/{id}/completion` | 200 e a tarefa concluída | 400, 404 |
+| `DELETE /tasks/{id}/completion` | 200 e a tarefa reaberta | 400, 404 |
 
 | Campo | Entrada | Regra |
 |---|---|---|
@@ -59,9 +60,9 @@ Nenhum outro endpoint do Actuator é acessível.
 
 - `PUT` substitui a tarefa: omitir `description` ou `dueDate` remove o valor.
 - Campos desconhecidos ou só de resposta são recusados com 400, e valores não são convertidos de tipo (`"title": 5` é inválido).
-- Concluir de novo não altera nada. Uma tarefa concluída ainda pode ser editada.
+- Concluir uma tarefa já concluída ou reabrir uma já aberta não altera nada. Reabrir apaga `completedAt`; a data original permanece só na auditoria. Uma tarefa concluída ainda pode ser editada.
 - A lista vem da mais recente para a mais antiga, com `size` de 1 a 100 e filtro opcional `status`.
-- Ainda não há exclusão nem reabertura.
+- Ainda não há exclusão.
 
 ## REST
 
@@ -70,7 +71,7 @@ Visão por recurso, incluindo o que ainda não existe. Os demais endpoints serã
 | Recurso | Operações | Entrada | Saída | Autorização |
 |---|---|---|---|---|
 | Sessão | Entrar, sair, consultar identidade | Credencial | Identidade | Pública só para entrar |
-| Tarefas | Criar, consultar, listar, editar, concluir; excluir (não implementado) | Ver [Tarefas](#tarefas) | Tarefa e versão | Pessoa dona do dado |
+| Tarefas | Criar, consultar, listar, editar, concluir, reabrir; excluir (não implementado) | Ver [Tarefas](#tarefas) | Tarefa e versão | Pessoa dona do dado |
 | Projetos e agrupamentos | Criar, consultar, editar, excluir; associar tarefas | Pendente | Pendente | Pessoa dona do dado |
 | Propostas | Listar, consultar, aprovar, rejeitar | Identificador e versão exibida | Estado e resultado | **Somente sessão humana** |
 | Planejamento | Consultar conflitos e sugestão do dia | Período | Sugestão, sem alterar dados | Pessoa dona do dado |

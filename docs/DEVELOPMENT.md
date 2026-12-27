@@ -50,6 +50,8 @@ java -jar target/flow-backend-0.1.0-SNAPSHOT.jar
 
 Verificação: `curl http://127.0.0.1:8080/health/readiness`. A aplicação **não inicia sem o banco**, porque as migrações rodam na partida. Se ele cair depois, a aplicação continua no ar e `readiness` responde 503.
 
+Para criar a conta, recuperar o acesso, fazer backup ou restaurar, veja [OPERATION](OPERATION.md).
+
 ## Migrações
 
 Ficam em `backend/src/main/resources/db/migration`, com nomes como `V2__descricao.sql`, e são aplicadas a cada partida. Não há comando separado. Uma migração já aplicada não é editada: cria-se outra. O histórico fica no schema `public`; objetos da aplicação devem ser criados com o nome completo, como `flow.nome_da_tabela`.
