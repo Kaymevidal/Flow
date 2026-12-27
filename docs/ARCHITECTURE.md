@@ -1,17 +1,26 @@
 # Arquitetura
 
-**Situação:** o monólito modular está aprovado ([ADR-0004](adr/0004-monolito-modular.md)), assim como as regras dos ADRs [0001](adr/0001-aprovacao-humana-obrigatoria.md), [0002](adr/0002-casos-de-uso-compartilhados.md) e [0003](adr/0003-independencia-de-provedor.md). **Nenhum módulo de negócio foi implementado.** Os nomes técnicos abaixo são provisórios.
+**Situação:** o monólito modular está aprovado ([ADR-0004](adr/0004-monolito-modular.md)), assim como as regras dos ADRs [0001](adr/0001-aprovacao-humana-obrigatoria.md), [0002](adr/0002-casos-de-uso-compartilhados.md) e [0003](adr/0003-independencia-de-provedor.md). Os módulos `identity`, `audit` e `tasks` existem; os demais são o destino planejado.
 
 ## O que existe hoje
 
-O backend inicia, conecta ao PostgreSQL, aplica as migrações e informa sua saúde. O pacote raiz contém só a partida da aplicação:
+| Módulo | Implementado |
+|---|---|
+| `identity` | Conta, login, limite de tentativas, sessão e `CurrentUser` |
+| `audit` | `AuditTrail`, só com acréscimo e na transação de quem chama |
+| `tasks` | Criar, listar, consultar, editar e concluir |
+
+O que fica direto no pacote do módulo é sua interface pública. O pacote raiz contém a partida e o que liga os módulos:
 
 | Classe | Responsabilidade |
 |---|---|
 | `FlowApplication` | Ponto de entrada |
 | `RequiredDatabaseSettings` | Interrompe a partida se faltar configuração do banco |
+| `TimeConfiguration` | Relógio injetável, na precisão do PostgreSQL |
+| `JsonConfiguration` | Recusa valores JSON do tipo errado |
+| `IdentityAuditListener` | Registra na auditoria os eventos de `identity`, sem que um módulo conheça o outro |
 
-O restante deste documento descreve o destino, não o estado atual.
+Camadas, dependências e ausência de ciclos são verificadas por `ArchitectureTest`. O restante deste documento descreve também o destino, não só o estado atual.
 
 ## Visão geral
 

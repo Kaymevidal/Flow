@@ -1,6 +1,6 @@
 # Segurança
 
-**Estado: só a base do backend está protegida.** As regras marcadas como confirmadas vêm da definição do projeto; os demais mecanismos são propostos.
+**Estado: login, sessão, isolamento por usuário e auditoria básica estão implementados.** As regras marcadas como confirmadas vêm da definição do projeto; os demais mecanismos são propostos.
 
 ## Implementado na etapa 1
 
@@ -14,13 +14,36 @@
 | Sem CORS | Nenhuma outra origem é autorizada |
 | Banco protegido contra limpeza | `flyway clean` desativado |
 
+## Implementado com identidade e tarefas
+
+| Controle | Como |
+|---|---|
+| Acesso negado por padrão | Toda rota exige sessão, exceto a saúde e o login |
+| Senha | Argon2id (19 MiB, 2 iterações, 1 via), de 15 a 128 caracteres |
+| Sessão | No PostgreSQL; 8 horas de inatividade e 7 dias no total; identificador novo a cada login |
+| Cookies | `Secure`, `SameSite=Strict`, sem `Domain`; o de sessão também é `HttpOnly` |
+| CSRF | Token em toda alteração, inclusive ao entrar e sair |
+| Tentativas de login | Após 5 falhas por e-mail, espera que dobra de 1 segundo a 15 minutos; no máximo 4 verificações simultâneas |
+| Enumeração | Mesma resposta e mesmo custo para conta inexistente e senha errada |
+| Isolamento | Toda consulta de tarefa usa usuário e identificador; tarefa alheia responde o mesmo 404 da inexistente |
+| Auditoria | Só metadados, na mesma transação da alteração |
+| *DNS rebinding* | Só responde aos nomes em `FLOW_ALLOWED_HOSTS` |
+| Entrada | Documento JSON limitado a 200.000 bytes; campos desconhecidos recusados |
+
 ## Limitações atuais
 
-- **Não há autenticação.** Hoje só a saúde é exposta, mas nenhum endpoint com dados pode ser criado antes dela.
+- **Não há como criar a primeira conta** fora dos testes, até a decisão da [PD-18](DECISIONS.md#pd-18).
+- Quem alcança a aplicação e conhece o e-mail pode manter o login em espera, até 15 minutos por vez. Sessões abertas não são afetadas.
+- Não há limite global de tentativas por período; cada falha grava um registro de auditoria.
+- A auditoria não registra recusas por excesso de tentativas nem o fim de sessão por inatividade, e ainda não há descarte após 12 meses.
+- A conta do banco pode alterar e apagar a auditoria, e quem gravar nas tabelas de sessão pode forjar uma sessão ([PD-23](DECISIONS.md#pd-23)).
+- Senhas comuns ou vazadas ainda não são recusadas.
+- `Secure` sem HTTPS local ainda não foi testado em navegadores.
+- Um `user_id` enviado no corpo da conclusão é ignorado, porque essa rota não lê o corpo.
 - Qualquer programa da própria máquina alcança a aplicação e a porta do banco.
-- A aplicação usa a conta administradora do contêiner, a mesma que aplica migrações. Separar as contas é necessário antes do módulo `audit`.
+- A aplicação usa a conta administradora do contêiner, a mesma que aplica migrações. Separar as contas depende da [PD-23](DECISIONS.md#pd-23).
 - Não há HTTPS, limite de requisições nem análise automática de vulnerabilidades.
-- Se `FLOW_SERVER_ADDRESS` for alterado, a aplicação fica acessível na rede sem proteção.
+- Se `FLOW_SERVER_ADDRESS` for alterado, senha e sessão trafegam na rede sem criptografia.
 - Credenciais nunca devem ir dentro de `FLOW_DATABASE_URL`: a URL pode aparecer nos logs.
 
 ## Regras confirmadas
@@ -90,7 +113,7 @@ Por padrão, tudo escuta em `127.0.0.1`. Expor o MCP exige HTTPS, autenticação
 
 ## Análise da etapa 2: identidade e segurança
 
-**Estado: proposta, sem nada implementado ou aprovado.** Esta seção reúne as recomendações técnicas; as escolhas que dependem do responsável estão em [DECISIONS](DECISIONS.md#decisões-pendentes). Fontes externas consultadas em 2026-12-26.
+**Estado: análise que orientou a implementação.** O que já existe está em [Implementado com identidade e tarefas](#implementado-com-identidade-e-tarefas); o restante continua proposto. As escolhas que dependem do responsável estão em [DECISIONS](DECISIONS.md#decisões-pendentes). Fontes externas consultadas em 2026-12-26.
 
 ### Modelo de usuários
 
@@ -128,7 +151,7 @@ A identidade deve registrar o **tipo de ator** (pessoa ou agente) desde o iníci
 
 ### Propriedade e autorização
 
-1. **Dono obrigatório:** todo registro de dados pessoais tem `owner_id` não nulo, com chave estrangeira para o usuário.
+1. **Dono obrigatório:** todo registro de dados pessoais tem `user_id` não nulo, com chave estrangeira para o usuário.
 2. **Origem confiável:** o dono vem da sessão. Se a requisição trouxer um dono, ela é recusada.
 3. **Verificação no caso de uso:** vale para REST e MCP ([ADR-0002](adr/0002-casos-de-uso-compartilhados.md)). Esconder um botão ou dado na interface não é controle.
 4. **Consultas com dono:** a busca é por identificador **e** dono. A porta de persistência não oferece busca só por identificador.
@@ -145,7 +168,7 @@ Testes negativos obrigatórios, com dois usuários, para cada recurso:
 | Ler, editar ou excluir registro alheio | 404, idêntico ao de inexistente, e nada muda |
 | Associar registro próprio a um alheio | Recusado, e nada muda |
 | Listar, buscar, contar e paginar | Nenhum dado nem total de outra pessoa |
-| Enviar `owner_id` no corpo | Recusado |
+| Enviar `user_id` no corpo | Recusado |
 
 ### Auditoria e logs técnicos
 

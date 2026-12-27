@@ -36,7 +36,9 @@ React com TypeScript em SPA (recomendado), Next.js ou páginas renderizadas pelo
 PostgreSQL 18. Registrada no [ADR-0007](adr/0007-postgresql-flyway.md).
 
 <a id="pd-04"></a>
-### PD-04 — Uma pessoa ou várias · bloqueia a etapa 2
+### PD-04 — Uma pessoa ou várias · resolvida
+**Aprovada pelo responsável em 2026-12-27:** opção A. Uso pessoal, com autenticação real e `user_id` obrigatório em cada registro.
+
 | Opção | Vantagens | Desvantagens |
 |---|---|---|
 | **A. Usuário único, com autenticação (recomendada)** | Menor escopo; atende ao uso pessoal | Abrir a outros exige migração |
@@ -64,7 +66,11 @@ A regra confirmada cobre ações "que modifiquem os dados". Falta decidir se gra
 | B. Gravar e permitir revisar e apagar | Fluido | Exige que você declare a exceção |
 
 <a id="pd-07"></a>
-### PD-07 — Modelo de tarefa · bloqueia a etapa 2
+### PD-07 — Modelo de tarefa · parcialmente resolvida
+**Definido pelo responsável em 2026-12-27:** prazo opcional; prioridade baixa, normal ou alta; marcação de conclusão. Projetos, subtarefas e recorrência ficam fora do primeiro incremento.
+
+**Adotado na implementação, aguardando confirmação:** só o título é obrigatório; o prazo é uma data, sem hora; a prioridade padrão é normal. Ainda não é possível reabrir nem excluir uma tarefa.
+
 Bloqueia só a parte de tarefas e projetos; identidade e auditoria não dependem dela.
 
 Precisam de resposta: campos obrigatórios; estados e transições; escala de prioridade; prazo com ou sem hora; subtarefas; o que é um agrupamento; recorrência; exclusão. Para exclusão, recomenda-se lixeira com restauração e exclusão permanente como ação separada.
@@ -109,7 +115,9 @@ Worktree com contêiner (recomendado), só worktree ou máquina virtual. Anális
 Somente local ou servidor. Não bloqueia as primeiras etapas, mas está ligada à [PD-09](#pd-09).
 
 <a id="pd-16"></a>
-### PD-16 — Com o que a pessoa entra · bloqueia a etapa 2
+### PD-16 — Com o que a pessoa entra · resolvida
+**Aprovada pelo responsável em 2026-12-27:** opção A. E-mail normalizado e único; a referência interna é um UUID imutável.
+
 | Opção | Vantagens | Desvantagens |
 |---|---|---|
 | **A. E-mail (recomendada)** | Já serve a recuperação e a vários usuários no futuro | Guarda um dado pessoal; sem envio de e-mail, o endereço não é verificado |
@@ -118,7 +126,9 @@ Somente local ou servidor. Não bloqueia as primeiras etapas, mas está ligada �
 Nas duas opções, a referência interna é um UUID, e o identificador de entrada pode mudar.
 
 <a id="pd-17"></a>
-### PD-17 — Como a pessoa se autentica · bloqueia a etapa 2
+### PD-17 — Como a pessoa se autentica · resolvida
+**Aprovada pelo responsável em 2026-12-27:** opção A. Senha com Argon2id.
+
 | Opção | Vantagens | Desvantagens |
 |---|---|---|
 | **A. Senha com Argon2id (recomendada)** | Funciona localmente, sem terceiros; resistente a quebra por hardware dedicado | Nova biblioteca (Bouncy Castle ou Password4j); sujeita a phishing |
@@ -140,7 +150,9 @@ Recomenda-se reavaliar um segundo fator ou passkey antes de expor o Flow à rede
 Na opção A, redefinir a senha encerra todas as sessões e gera auditoria. Se a [PD-04](#pd-04) for multiusuário, D passa a ser necessária.
 
 <a id="pd-19"></a>
-### PD-19 — Sessão e duração · bloqueia a etapa 2
+### PD-19 — Sessão e duração · resolvida
+**Aprovada pelo responsável em 2026-12-27:** opção A. Sessão no PostgreSQL, com 8 horas de inatividade e 7 dias no total.
+
 | Opção | Vantagens | Desvantagens |
 |---|---|---|
 | **A. Sessão no PostgreSQL (recomendada)** | Encerramento imediato; sobrevive a reinício | Nova dependência (Spring Session). O esquema padrão guarda o identificador da sessão: quem lê o banco ou um backup alcança sessões ativas |
@@ -150,7 +162,9 @@ Na opção A, redefinir a senha encerra todas as sessões e gera auditoria. Se a
 Duração sugerida: 8 horas de inatividade e 7 dias no total, com nova confirmação da senha para mudar credenciais e para excluir permanentemente. É mais do que o usual indicado pela OWASP (15 a 30 minutos de inatividade em aplicações de baixo risco); a troca é conforto em uso pessoal e local, e deve ser revista se o Flow for exposto. Um prazo menor protege melhor uma máquina desbloqueada, com mais logins.
 
 <a id="pd-20"></a>
-### PD-20 — Onde o isolamento entre donos é imposto · bloqueia a etapa 2
+### PD-20 — Onde o isolamento entre donos é imposto · resolvida
+**Aprovada pelo responsável em 2026-12-27:** opção A. Imposto pela aplicação, com restrições de integridade no PostgreSQL quando aplicáveis.
+
 | Opção | Vantagens | Desvantagens |
 |---|---|---|
 | **A. Aplicação, chaves compostas e testes negativos (recomendada)** | Simples; o banco já recusa relações entre donos diferentes | Uma consulta sem filtro ainda vazaria dados |
@@ -159,7 +173,9 @@ Duração sugerida: 8 horas de inatividade e 7 dias no total, com nova confirma�
 Se a [PD-04](#pd-04) for multiusuário, recomenda-se B.
 
 <a id="pd-21"></a>
-### PD-21 — Escopo e retenção da auditoria · bloqueia a etapa 2
+### PD-21 — Escopo e retenção da auditoria · resolvida
+**Aprovada pelo responsável em 2026-12-27:** opção A. Só metadados, por 12 meses. A rotina de descarte ainda não existe e depende da [PD-23](#pd-23).
+
 | Opção | Vantagens | Desvantagens |
 |---|---|---|
 | **A. Metadados, por 12 meses (recomendada)** | Rastreável, sem copiar conteúdo pessoal | Não permite reconstruir o valor anterior; exige rotina de descarte |
@@ -169,7 +185,9 @@ Se a [PD-04](#pd-04) for multiusuário, recomenda-se B.
 O descarte é feito por conta separada da aplicação, que não pode apagar registros. Falta decidir também se a auditoria é mantida, sem identificar a pessoa, quando ela apagar a conta.
 
 <a id="pd-22"></a>
-### PD-22 — Como o login é auditado · bloqueia a etapa 2
+### PD-22 — Como o login é auditado · resolvida
+**Aprovada pelo responsável em 2026-12-27:** `identity` e `audit` permanecem independentes, como na opção B. `identity` publica eventos internos, e um adaptador no pacote raiz os registra na auditoria.
+
 O grafo de [ARCHITECTURE](ARCHITECTURE.md#dependências-permitidas) diz que `identity` não usa nenhum módulo, mas login e credenciais precisam de auditoria.
 
 | Opção | Vantagens | Desvantagens |

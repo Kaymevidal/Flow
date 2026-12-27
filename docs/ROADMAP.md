@@ -28,6 +28,16 @@
 - [x] Decisão sobre os ADRs 0004, 0005 e 0007
 - [ ] Decisão sobre o ADR 0006, necessária só na etapa 3
 
+## Situação da etapa 2
+
+- [x] Login, sessão, isolamento por usuário e auditoria básica
+- [x] Testes de arquitetura
+- [x] Criar, listar, consultar, editar e concluir tarefas
+- [ ] Criação da primeira conta ([PD-18](DECISIONS.md#pd-18))
+- [ ] Contas separadas do banco e descarte da auditoria ([PD-23](DECISIONS.md#pd-23))
+- [ ] Backup, antes de usar dados reais ([PD-24](DECISIONS.md#pd-24))
+- [ ] Exclusão e reabertura de tarefas, projetos, duração estimada e CI
+
 ## Situação da etapa 1
 
 Login, auditoria, testes de arquitetura e CI saíram do escopo desta etapa e passaram para a etapa 2.

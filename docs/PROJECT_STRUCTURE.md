@@ -36,7 +36,7 @@ Flow/
 | `docs/` | Documentação técnica e funcional |
 | `docs/adr/` | Uma decisão por arquivo, com estado próprio |
 
-**Não há pacotes de módulos.** Eles nascem com o primeiro código de cada módulo; vazios, sugeririam uma implementação inexistente. Testes terminados em `Test` rodam sem Docker; os terminados em `IT` precisam dele.
+Os módulos `identity`, `audit` e `tasks` ficam no pacote raiz, cada um com `domain`, `application` e `adapter`. Um pacote de módulo nasce com seu primeiro código. Testes terminados em `Test` rodam sem Docker; os terminados em `IT` precisam dele.
 
 ## Planejada
 

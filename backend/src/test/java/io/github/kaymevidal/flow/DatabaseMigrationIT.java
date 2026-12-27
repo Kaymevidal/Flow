@@ -55,6 +55,11 @@ class DatabaseMigrationIT {
     }
 
     @Test
+    void startsWithoutAnyAccount() {
+        assertThat(jdbcClient.sql("SELECT count(*) FROM flow.users").query(Long.class).single()).isZero();
+    }
+
+    @Test
     void hasNothingLeftToApplyWhenRunAgain() {
         assertThat(flyway.migrate().migrationsExecuted).isZero();
     }

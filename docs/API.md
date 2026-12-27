@@ -1,13 +1,14 @@
 # APIs e contratos
 
-**Estado: só a verificação de saúde está implementada.** Os demais contratos são propostas. Caminhos, campos e códigos não são definitivos enquanto o modelo de tarefa estiver pendente ([PD-07](DECISIONS.md#pd-07)).
+**Estado: saúde, sessão e tarefas estão implementadas.** Os demais contratos são propostas.
 
 ## Visão geral
 
 | Contrato | Consumidor | Estado |
 |---|---|---|
 | Saúde | Pessoa que opera, ferramentas locais | **Existente** |
-| REST | Interface web | Pendente de especificação |
+| REST: sessão e tarefas | Interface web | **Existente** |
+| REST: demais recursos | Interface web | Pendente de especificação |
 | Servidor MCP | ChatGPT, Claude e outros clientes | Proposto; ver [MCP](MCP.md) |
 | Porta de modelos | `assistant`, `devagents` | Proposto |
 | Interfaces entre módulos | Módulos internos | Proposto; ver [ARCHITECTURE](ARCHITECTURE.md#contratos-entre-módulos) |
@@ -24,14 +25,52 @@
 
 Nenhum outro endpoint do Actuator é acessível.
 
+## Sessão
+
+| Operação | Sucesso | Falhas |
+|---|---|---|
+| `POST /session` com `{"email","password"}` | 204 e cookie `SESSION` | 400, 401, 403, 429 |
+| `GET /session` | 200 `{"id","email"}` | 401 |
+| `DELETE /session` | 204 | 401, 403 |
+
+- **CSRF:** toda alteração, inclusive entrar e sair, exige o cabeçalho `X-XSRF-TOKEN` com o valor do cookie `XSRF-TOKEN`. Para obtê-lo antes do login, chame `GET /session`: ele entrega o cookie mesmo ao responder 401. O token muda ao entrar e ao sair.
+- **Conta inexistente e senha errada** recebem a mesma resposta 401.
+- **429** informa em `Retry-After` quantos segundos esperar.
+- Exceto a saúde e o login, toda rota exige sessão, mesmo as inexistentes.
+
+## Tarefas
+
+| Operação | Sucesso | Falhas próprias |
+|---|---|---|
+| `POST /tasks` | 201, `Location` e a tarefa | 400 |
+| `GET /tasks?status=&page=0&size=20` | 200 `{"items","page","size","totalItems"}` | 400 |
+| `GET /tasks/{id}` | 200 e a tarefa | 400, 404 |
+| `PUT /tasks/{id}` | 200 e a tarefa | 400, 404, 409 |
+| `POST /tasks/{id}/completion` | 200 e a tarefa | 400, 404 |
+
+| Campo | Entrada | Regra |
+|---|---|---|
+| `title` | Obrigatório | 1 a 200 caracteres, sem espaços nas pontas |
+| `description` | Opcional | Até 10.000 caracteres; em branco equivale a ausente |
+| `priority` | Opcional ao criar, obrigatória ao editar | `LOW`, `NORMAL` (padrão) ou `HIGH` |
+| `dueDate` | Opcional | Data `AAAA-MM-DD`, sem hora; pode estar no passado |
+| `version` | Obrigatória ao editar | A versão lida; se a tarefa mudou desde então, 409 |
+| `id`, `status`, `completedAt`, `createdAt`, `updatedAt` | Só na resposta | `status` é `OPEN` ou `COMPLETED` |
+
+- `PUT` substitui a tarefa: omitir `description` ou `dueDate` remove o valor.
+- Campos desconhecidos ou só de resposta são recusados com 400, e valores não são convertidos de tipo (`"title": 5` é inválido).
+- Concluir de novo não altera nada. Uma tarefa concluída ainda pode ser editada.
+- A lista vem da mais recente para a mais antiga, com `size` de 1 a 100 e filtro opcional `status`.
+- Ainda não há exclusão nem reabertura.
+
 ## REST
 
-Operações por recurso. Os endpoints serão definidos na etapa correspondente.
+Visão por recurso, incluindo o que ainda não existe. Os demais endpoints serão definidos na etapa correspondente.
 
 | Recurso | Operações | Entrada | Saída | Autorização |
 |---|---|---|---|---|
 | Sessão | Entrar, sair, consultar identidade | Credencial | Identidade | Pública só para entrar |
-| Tarefas | Criar, consultar, listar, editar, excluir | Campos da PD-07; versão ao editar | Tarefa e versão | Pessoa dona do dado |
+| Tarefas | Criar, consultar, listar, editar, concluir; excluir (não implementado) | Ver [Tarefas](#tarefas) | Tarefa e versão | Pessoa dona do dado |
 | Projetos e agrupamentos | Criar, consultar, editar, excluir; associar tarefas | Pendente | Pendente | Pessoa dona do dado |
 | Propostas | Listar, consultar, aprovar, rejeitar | Identificador e versão exibida | Estado e resultado | **Somente sessão humana** |
 | Planejamento | Consultar conflitos e sugestão do dia | Período | Sugestão, sem alterar dados | Pessoa dona do dado |
@@ -39,7 +78,7 @@ Operações por recurso. Os endpoints serão definidos na etapa correspondente.
 | Memórias | Listar, corrigir, apagar | Pendente | Pendente | Pessoa dona do dado |
 | Auditoria | Consultar | Período e filtros | Registros | Pessoa dona do dado |
 
-### Convenções propostas
+### Convenções
 
 - JSON; datas em ISO 8601.
 - Erros em `application/problem+json` (RFC 9457), sem detalhes internos. Já configurado no backend.

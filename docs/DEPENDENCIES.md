@@ -2,7 +2,7 @@
 
 ## Dependências encontradas
 
-Declaradas em `backend/pom.xml`. Todas as versões vêm do Spring Boot 4.2.1; nenhuma foi fixada à parte.
+Declaradas em `backend/pom.xml`. As versões vêm do Spring Boot 4.2.1, exceto Bouncy Castle e ArchUnit, que ele não gerencia.
 
 | Dependência | Versão | Uso |
 |---|---|---|
@@ -10,14 +10,18 @@ Declaradas em `backend/pom.xml`. Todas as versões vêm do Spring Boot 4.2.1; ne
 | `spring-boot-starter-actuator` | 4.2.1 | Verificação de saúde |
 | `spring-boot-starter-jdbc` | 4.2.1 | Conexão com o banco (HikariCP 7.1.0) |
 | `spring-boot-starter-flyway` | 4.2.1 | Migrações na partida |
+| `spring-boot-starter-security` | 4.2.1 | Autenticação, CSRF e cabeçalhos (Spring Security 7.2.1) |
+| `spring-boot-starter-session-jdbc` | 4.2.1 | Sessões no PostgreSQL (Spring Session 4.2.0) |
+| `bcprov-jdk18on` | 1.87 | Argon2id, exigido pelo codificador do Spring Security |
 | `flyway-database-postgresql` | 12.11.0 | Suporte do Flyway ao PostgreSQL |
 | `postgresql` | 42.7.15 | Driver JDBC |
 | `spring-boot-starter-webmvc-test` | 4.2.1 | Testes: JUnit 6.1.3, AssertJ, Mockito 5.24.0 |
+| `archunit-junit6` | 1.5.1 | Testes de arquitetura |
 | `testcontainers-junit-jupiter`, `testcontainers-postgresql` | 2.0.5 | Testes com PostgreSQL real |
 
 O Maven Wrapper fixa o Maven 3.10.3 e confere o SHA-256 do pacote baixado.
 
-Não foram adicionados Spring Security, JPA, validação, OpenAPI, ArchUnit nem SDK MCP: nada no código atual precisa deles.
+Não foram adicionados JPA, validação, OpenAPI nem SDK MCP: nada no código atual precisa deles.
 
 ## Avaliação
 

@@ -2,7 +2,7 @@
 
 Aplicação de produtividade e gerenciamento de tarefas: um ambiente persistente para organizar, planejar e executar atividades, com um agente pessoal que sugere e só altera dados com aprovação explícita.
 
-> **Estado atual: fundação do backend.** A aplicação inicia, conecta ao PostgreSQL, aplica migrações e informa sua saúde. Ainda não há funcionalidades de produto, autenticação nem interface: o que está descrito como funcionalidade é requisito.
+> **Estado atual: tarefas básicas pela API.** Há login, sessão, auditoria e gerenciamento de tarefas por HTTP. Ainda não há interface nem uma forma de criar a primeira conta ([PD-18](docs/DECISIONS.md#pd-18)), então o uso real depende dessa decisão.
 
 ## Objetivo
 
@@ -14,7 +14,8 @@ Aplicação de produtividade e gerenciamento de tarefas: um ambiente persistente
 
 | Funcionalidade | Estado |
 |---|---|
-| Tarefas, projetos, prioridades, prazos e andamento | Requisito confirmado, não implementado |
+| Criar, listar, consultar, editar e concluir tarefas, com prazo e prioridade | Implementado na API |
+| Excluir tarefas, projetos, agrupamentos e duração estimada | Requisito confirmado, não implementado |
 | Agente pessoal de planejamento, por texto e áudio | Requisito confirmado, não implementado |
 | Aprovação humana antes de qualquer alteração feita por agente | Regra confirmada, não implementada |
 | Integração com ChatGPT e Claude via MCP | Requisito confirmado, não implementado |
@@ -22,7 +23,7 @@ Aplicação de produtividade e gerenciamento de tarefas: um ambiente persistente
 
 ## Tecnologias
 
-- **Em uso:** Java 21, Spring Boot 4.2, PostgreSQL 18, Flyway, Maven, JUnit, Testcontainers e Docker Compose, em um monólito modular.
+- **Em uso:** Java 21, Spring Boot 4.2, Spring Security, Spring Session, PostgreSQL 18, Flyway, Maven, JUnit, Testcontainers e Docker Compose, em um monólito modular.
 - **Planejado:** interface em React com TypeScript e integração MCP.
 
 Detalhes em [STACK](docs/STACK.md).

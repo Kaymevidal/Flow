@@ -73,6 +73,7 @@ Detalhes em [TESTING](TESTING.md).
 | `FLOW_DATABASE_PORT` | Não; usada só pelo Compose e pelo perfil `local` | `5432` |
 | `FLOW_SERVER_ADDRESS` | Não | `127.0.0.1` |
 | `FLOW_SERVER_PORT` | Não | `8080` |
+| `FLOW_ALLOWED_HOSTS` | Não; nomes aceitos no cabeçalho `Host`, separados por vírgula | `127.0.0.1,localhost` |
 
 - Segredos ficam em `infra/.env`, já ignorado, ou no ambiente.
 - Só existe o perfil `local`. A configuração base já serve a outros ambientes, sem padrão para segredos.

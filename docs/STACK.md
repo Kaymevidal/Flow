@@ -11,14 +11,16 @@ Versões consultadas em 2026-12-26 no Maven Central, registro npm, endoflife.dat
 | Java | Backend | 21 | Em uso | Etapa 1 |
 | Spring Boot | Backend | 4.2.1 | Em uso | Etapa 1 |
 | Maven (Wrapper 3.4.0) | Build | 3.10.3 | Em uso | Etapa 1 |
-| Spring Security | Entrada | 7.2.1 (BOM) | Proposta | Etapa 2 |
+| Spring Security | Entrada | 7.2.1 (BOM) | Em uso | Etapa 2 |
 | PostgreSQL | Persistência | 18.7 | Em uso | Etapa 1 |
 | Flyway | Persistência | 12.11.0 (BOM) | Em uso | Etapa 1 |
-| Spring Data JPA | Persistência | 2026.1.1 (BOM do Spring Data) | Proposta | Etapa 2 |
+| Spring Session JDBC | Persistência | 4.2.0 (BOM) | Em uso | Etapa 2 |
+| Spring Data JPA | Persistência | 2026.1.1 (BOM do Spring Data) | Proposta; `JdbcClient` atende por enquanto | Sem previsão |
 | Jakarta Validation | Entrada | Hibernate Validator 9.1.6 (BOM) | Proposta | Etapa 2 |
 | OpenAPI / Swagger | Entrada | springdoc 3.3.1 | Proposta | Etapa 2 |
 | JUnit e Testcontainers | Testes | 6.1.3 e 2.0.5 (BOM) | Em uso | Etapa 1 |
-| Mockito | Testes | 5.24.0 (BOM) | Aprovada; disponível, sem uso até haver portas a simular | Etapa 2 |
+| ArchUnit | Testes | 1.5.1 | Em uso | Etapa 2 |
+| Mockito | Testes | 5.24.0 (BOM) | Em uso | Etapa 2 |
 | React, TypeScript, Tailwind CSS | Apresentação | 19.3.1, 7.1.2, 4.3.5 | Proposta | Etapa 3 |
 | MCP | Integração | 2026-07-28 e 2025-11-25 | Protocolo a considerar: confirmado. Versões: propostas | Etapa 4 |
 | MCP Java SDK | Integração | 2.2.1 | Proposta | Etapa 4 |

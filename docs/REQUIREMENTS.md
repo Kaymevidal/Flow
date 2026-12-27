@@ -8,7 +8,7 @@
 - **Pendente**: decisão que precisa ser tomada.
 - **Incompatível**: implementação que contraria um requisito confirmado.
 
-Todos os itens numerados abaixo são **Confirmados**. Nenhum requisito funcional está *Existente* e nada é *Incompatível*. Os requisitos não funcionais começaram a ser atendidos na fundação do backend, sem estar completos. A coluna "Falta especificar" indica o que ainda está pendente.
+Todos os itens numerados abaixo são **Confirmados**. RF-01 (exceto exclusão), RF-03, RF-04 (só data), RF-06 (só conclusão) e RF-07 estão *Existentes* na API; os demais requisitos funcionais ainda não. Nada é *Incompatível*. Os requisitos não funcionais começaram a ser atendidos na fundação do backend, sem estar completos. A coluna "Falta especificar" indica o que ainda está pendente.
 
 ## Tarefas e projetos
 
