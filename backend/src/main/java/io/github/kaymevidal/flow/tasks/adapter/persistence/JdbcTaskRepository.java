@@ -95,10 +95,19 @@ class JdbcTaskRepository implements TaskRepository {
 
     @Override
     public Optional<Task> markCompleted(Task task) {
+        return writeCompletion(task, "IS NULL");
+    }
+
+    @Override
+    public Optional<Task> markReopened(Task task) {
+        return writeCompletion(task, "IS NOT NULL");
+    }
+
+    private Optional<Task> writeCompletion(Task task, String storedCompletion) {
         // The version is incremented in the database, so a concurrent edit is neither lost nor overwritten.
         return jdbcClient.sql("UPDATE flow.tasks SET completed_at = :completedAt, updated_at = :updatedAt, "
-                        + "version = version + 1 WHERE user_id = :userId AND id = :id AND completed_at IS NULL "
-                        + "RETURNING " + COLUMNS)
+                        + "version = version + 1 WHERE user_id = :userId AND id = :id AND completed_at "
+                        + storedCompletion + " RETURNING " + COLUMNS)
                 .param("completedAt", toColumn(task.completedAt()))
                 .param("updatedAt", toColumn(task.updatedAt()))
                 .param("userId", task.userId())

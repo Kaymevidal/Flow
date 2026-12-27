@@ -43,4 +43,12 @@ public record Task(UUID id, UUID userId, TaskContent content, Instant completedA
         }
         return new Task(id, userId, content, now, createdAt, now, version + 1);
     }
+
+    /** Idempotent: an open task is returned as it is. */
+    public Task reopen(Instant now) {
+        if (completedAt == null) {
+            return this;
+        }
+        return new Task(id, userId, content, null, createdAt, now, version + 1);
+    }
 }

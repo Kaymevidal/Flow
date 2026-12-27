@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -143,6 +144,32 @@ class TaskControllerTest {
                 mvc.perform(post("/tasks/{id}/completion", ID)), send(put("/tasks/{id}", ID), VALID_UPDATE))) {
             assertProblem(result, 404, "Task not found");
         }
+    }
+
+    @Test
+    void reopensATask() throws Exception {
+        when(service.reopen(USER, ID)).thenReturn(TASK.complete(CREATED).reopen(CREATED));
+
+        mvc.perform(delete("/tasks/{id}/completion", ID)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(ID.toString()))
+                .andExpect(jsonPath("$.status").value("OPEN"))
+                .andExpect(content().json("{\"completedAt\":null,\"version\":2}"))
+                .andExpect(jsonPath("$.userId").doesNotExist());
+    }
+
+    @Test
+    void answersNotFoundWhenReopeningAsForTheOtherOperations() throws Exception {
+        when(service.reopen(USER, ID)).thenThrow(new TaskNotFoundException());
+
+        assertProblem(mvc.perform(delete("/tasks/{id}/completion", ID)), 404, "Task not found");
+    }
+
+    @Test
+    void refusesToReopenAnInvalidAddress() throws Exception {
+        mvc.perform(delete("/tasks/abc/completion")).andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
+
+        verifyNoInteractions(service);
     }
 
     @Test

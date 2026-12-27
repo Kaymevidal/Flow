@@ -127,6 +127,7 @@ class TaskIsolationIT {
             PUT  | /tasks/{id}            | {"title":"taken","priority":"LOW","version":41}
             PUT  | /tasks/{id}            | {"title":"owner secret title","priority":"NORMAL","version":0}
             POST | /tasks/{id}/completion |
+            DELETE | /tasks/{id}/completion |
             """)
     void answersForSomeoneElsesTaskExactlyAsForAMissingOne(String method, String path, String body) {
         assertHiddenFromOther(method, path, body, task);
@@ -138,6 +139,7 @@ class TaskIsolationIT {
         assertThat(send(owner.http(), "POST", "/tasks/{id}/completion").getStatus().value()).isEqualTo(200);
 
         assertHiddenFromOther("POST", "/tasks/{id}/completion", null, task);
+        assertHiddenFromOther("DELETE", "/tasks/{id}/completion", null, task);
         assertHiddenFromOther("GET", "/tasks/{id}", null, task);
     }
 
@@ -216,6 +218,48 @@ class TaskIsolationIT {
 
         // The same request with the token is accepted, so the refusals above were about the token.
         assertThat(send(owner.http(), method, path).getStatus().is2xxSuccessful()).isTrue();
+        assertThat(rows()).isNotEqualTo(before);
+    }
+
+    /** The task is completed first: reopening an open one would change nothing even if it were allowed. */
+    @Test
+    void refusesToReopenWithoutASession() {
+        complete(owner, task);
+        RestTestClient anonymous = RestTestClient.bindToServer().baseUrl("http://127.0.0.1:" + port).build();
+        String token = anonymous.get().uri("/session").exchange().expectBody(String.class).returnResult()
+                .getResponseCookies().getFirst(CSRF_COOKIE).getValue();
+        List<String> before = rows();
+        List<String> audit = auditRows();
+
+        assertUnauthorized(send(anonymous.mutate()
+                .defaultHeader(HttpHeaders.COOKIE, CSRF_COOKIE + "=" + token)
+                .defaultHeader(CSRF_HEADER, token)
+                .build(), "DELETE", "/tasks/{id}/completion"));
+
+        assertThat(rows()).isEqualTo(before);
+        assertThat(auditRows()).isEqualTo(audit);
+    }
+
+    @Test
+    void refusesToReopenWithoutTheRightCsrfToken() {
+        complete(owner, task);
+        List<String> before = rows();
+        List<String> audit = auditRows();
+        RestTestClient missing = owner.http().mutate()
+                .defaultHeaders(headers -> headers.remove(CSRF_HEADER))
+                .build();
+
+        assertForbidden(send(missing, "DELETE", "/tasks/{id}/completion"));
+        for (String wrong : List.of("", UUID.randomUUID().toString())) {
+            RestTestClient forged = owner.http().mutate()
+                    .defaultHeaders(headers -> headers.set(CSRF_HEADER, wrong))
+                    .build();
+            assertForbidden(send(forged, "DELETE", "/tasks/{id}/completion"));
+        }
+        assertThat(rows()).isEqualTo(before);
+        assertThat(auditRows()).isEqualTo(audit);
+
+        assertThat(send(owner.http(), "DELETE", "/tasks/{id}/completion").getStatus().value()).isEqualTo(200);
         assertThat(rows()).isNotEqualTo(before);
     }
 

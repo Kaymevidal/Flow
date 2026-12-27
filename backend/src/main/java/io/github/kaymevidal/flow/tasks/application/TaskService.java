@@ -1,8 +1,12 @@
 package io.github.kaymevidal.flow.tasks.application;
 
 import java.time.Clock;
+import java.time.Instant;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.BiFunction;
+import java.util.function.Function;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -79,17 +83,32 @@ public class TaskService {
 
     @Transactional
     public Task complete(UUID userId, UUID taskId) {
+        return changeStatus(userId, taskId, Task::complete, tasks::markCompleted, "TASK_COMPLETED");
+    }
+
+    @Transactional
+    public Task reopen(UUID userId, UUID taskId) {
+        return changeStatus(userId, taskId, Task::reopen, tasks::markReopened, "TASK_REOPENED");
+    }
+
+    /**
+     * Applies a change of status that is idempotent: nothing is written or audited when the task is already there.
+     *
+     * @param write writes only if the stored task still has the previous status
+     */
+    private Task changeStatus(UUID userId, UUID taskId, BiFunction<Task, Instant, Task> change,
+            Function<Task, Optional<Task>> write, String operation) {
         Task current = get(userId, taskId);
-        Task completed = current.complete(clock.instant());
-        if (completed == current) {
+        Task changed = change.apply(current, clock.instant());
+        if (changed == current) {
             return current;
         }
-        return tasks.markCompleted(completed)
+        return write.apply(changed)
                 .map(stored -> {
-                    audit("TASK_COMPLETED", stored, Set.of());
+                    audit(operation, stored, Set.of());
                     return stored;
                 })
-                // Completed by a concurrent request, which also audited it.
+                // Changed by a concurrent request, which also audited it.
                 .orElseGet(() -> get(userId, taskId));
     }
 

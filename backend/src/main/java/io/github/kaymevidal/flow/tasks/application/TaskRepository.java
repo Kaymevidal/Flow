@@ -39,4 +39,11 @@ public interface TaskRepository {
      * @return the task as stored, or empty when nothing was written
      */
     Optional<Task> markCompleted(Task task);
+
+    /**
+     * Writes the reopening, only if the stored task is still completed. The content is left untouched.
+     *
+     * @return the task as stored, or empty when nothing was written
+     */
+    Optional<Task> markReopened(Task task);
 }

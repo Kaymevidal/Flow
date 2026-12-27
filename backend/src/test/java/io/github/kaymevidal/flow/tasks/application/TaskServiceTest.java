@@ -78,6 +78,7 @@ class TaskServiceTest {
         assertThatThrownBy(() -> service.get(USER, id)).isInstanceOf(TaskNotFoundException.class);
         assertThatThrownBy(() -> service.edit(USER, id, 0, CONTENT)).isInstanceOf(TaskNotFoundException.class);
         assertThatThrownBy(() -> service.complete(USER, id)).isInstanceOf(TaskNotFoundException.class);
+        assertThatThrownBy(() -> service.reopen(USER, id)).isInstanceOf(TaskNotFoundException.class);
         verifyNoInteractions(auditTrail);
     }
 
@@ -155,6 +156,41 @@ class TaskServiceTest {
         when(repository.markCompleted(any())).thenReturn(Optional.empty());
 
         assertThat(service.complete(USER, task.id())).isEqualTo(completedElsewhere);
+
+        verifyNoInteractions(auditTrail);
+    }
+
+    @Test
+    void reopensAndAuditsWithoutContent() {
+        Task completed = task.complete(CREATED);
+        stored(completed);
+        Task reopened = completed.reopen(NOW);
+        when(repository.markReopened(reopened)).thenReturn(Optional.of(reopened));
+
+        assertThat(service.reopen(USER, task.id())).isEqualTo(reopened);
+
+        assertAudited("TASK_REOPENED", reopened, Set.of());
+    }
+
+    @Test
+    void doesNothingWhenAlreadyOpen() {
+        stored(task);
+
+        assertThat(service.reopen(USER, task.id())).isSameAs(task);
+
+        verify(repository, never()).markReopened(any());
+        verifyNoInteractions(auditTrail);
+    }
+
+    @Test
+    void returnsTheStoredTaskWithoutAuditingWhenAnotherRequestReopenedIt() {
+        Task completed = task.complete(CREATED);
+        Task reopenedElsewhere = completed.reopen(CREATED);
+        when(repository.find(USER, task.id()))
+                .thenReturn(Optional.of(completed), Optional.of(reopenedElsewhere));
+        when(repository.markReopened(any())).thenReturn(Optional.empty());
+
+        assertThat(service.reopen(USER, task.id())).isEqualTo(reopenedElsewhere);
 
         verifyNoInteractions(auditTrail);
     }

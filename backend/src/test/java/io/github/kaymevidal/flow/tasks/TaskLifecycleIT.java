@@ -208,6 +208,70 @@ class TaskLifecycleIT {
         assertStatus(send(person.http(), HttpMethod.POST, path + "/completion", null), 200);
     }
 
+    @Test
+    void reopensACompletedTaskAndCompletesItAgain() {
+        JsonNode created = create("{\"title\":\"%s\",\"description\":\"%s\"}".formatted(TITLE, DESCRIPTION));
+        UUID id = UUID.fromString(created.get("id").asString());
+        String path = "/tasks/" + id;
+        EntityExchangeResult<String> completion = send(person.http(), HttpMethod.POST, path + "/completion", null);
+        assertStatus(completion, 200);
+        JsonNode completed = json(completion);
+
+        EntityExchangeResult<String> reopening = send(person.http(), HttpMethod.DELETE, path + "/completion", null);
+
+        assertStatus(reopening, 200);
+        JsonNode reopened = json(reopening);
+        assertThat(reopened.get("status").asString()).isEqualTo("OPEN");
+        assertThat(reopened.get("completedAt").isNull()).isTrue();
+        assertThat(reopened.get("version").asLong()).isEqualTo(2);
+        assertThat(reopened.get("title")).isEqualTo(created.get("title"));
+        assertThat(reopened.get("description")).isEqualTo(created.get("description"));
+        assertThat(reopened.get("createdAt")).isEqualTo(created.get("createdAt"));
+        assertThat(instant(reopened, "updatedAt")).isAfter(instant(completed, "updatedAt"));
+        assertThat(read(path)).isEqualTo(reopened);
+        JsonNode open = json(send(person.http(), HttpMethod.GET, "/tasks?status=OPEN", null));
+        assertThat(open.get("totalItems").asLong()).isEqualTo(1);
+        assertThat(open.get("items")).containsExactly(reopened);
+        JsonNode done = json(send(person.http(), HttpMethod.GET, "/tasks?status=COMPLETED", null));
+        assertThat(done.get("totalItems").asLong()).isZero();
+        assertThat(done.get("items")).isEmpty();
+
+        EntityExchangeResult<String> again = send(person.http(), HttpMethod.DELETE, path + "/completion", null);
+        assertStatus(again, 200);
+        assertThat(json(again)).isEqualTo(reopened);
+        assertStatus(send(person.http(), HttpMethod.PUT, path,
+                "{\"title\":\"lost\",\"priority\":\"LOW\",\"version\":1}"), 409);
+
+        JsonNode recompleted = json(send(person.http(), HttpMethod.POST, path + "/completion", null));
+        assertThat(instant(recompleted, "completedAt")).isAfter(instant(completed, "completedAt"));
+        assertThat(recompleted.get("version").asLong()).isEqualTo(3);
+        assertThat(json(send(person.http(), HttpMethod.GET, "/tasks?status=COMPLETED", null)).get("items"))
+                .containsExactly(recompleted);
+
+        assertThat(auditOf(id))
+                .extracting(row -> row.get("operation"), row -> row.get("user_id"), row -> row.get("target_type"),
+                        row -> row.get("target_id"), row -> row.get("actor_type"), row -> row.get("channel"),
+                        row -> row.get("outcome"), row -> row.get("fields"))
+                .containsExactly(
+                        entry("TASK_CREATED", id, ""),
+                        entry("TASK_COMPLETED", id, ""),
+                        entry("TASK_REOPENED", id, ""),
+                        entry("TASK_COMPLETED", id, ""));
+    }
+
+    @Test
+    void undoesAReopeningThatCannotBeAudited() {
+        String path = "/tasks/" + create("{\"title\":\"%s\"}".formatted(TITLE)).get("id").asString();
+        assertStatus(send(person.http(), HttpMethod.POST, path + "/completion", null), 200);
+        List<String> before = rows();
+
+        whileAuditFails(() -> assertHiddenFailure(
+                send(person.http(), HttpMethod.DELETE, path + "/completion", null)));
+
+        assertThat(rows()).isEqualTo(before);
+        assertStatus(send(person.http(), HttpMethod.DELETE, path + "/completion", null), 200);
+    }
+
     private org.assertj.core.groups.Tuple entry(String operation, UUID target, String changedFields) {
         return tuple(operation, person.userId(), "TASK", target, "PERSON", "WEB", "SUCCESS", changedFields);
     }

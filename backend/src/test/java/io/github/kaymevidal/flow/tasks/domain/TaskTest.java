@@ -113,6 +113,23 @@ class TaskTest {
         assertThat(completed.complete(LATER.plusSeconds(60))).isSameAs(completed);
     }
 
+    @Test
+    void reopensOnlyACompletedTask() {
+        Task open = newTask();
+        assertThat(open.reopen(LATER)).isSameAs(open);
+
+        Task reopened = open.complete(LATER).reopen(LATER.plusSeconds(60));
+
+        assertThat(reopened.status()).isEqualTo(TaskStatus.OPEN);
+        assertThat(reopened.completedAt()).isNull();
+        assertThat(reopened.updatedAt()).isEqualTo(LATER.plusSeconds(60));
+        assertThat(reopened.createdAt()).isEqualTo(CREATED);
+        assertThat(reopened.content()).isEqualTo(open.content());
+        assertThat(reopened.version()).isEqualTo(2);
+        assertThat(reopened.reopen(LATER.plusSeconds(120))).isSameAs(reopened);
+        assertThat(reopened.complete(LATER.plusSeconds(120)).completedAt()).isEqualTo(LATER.plusSeconds(120));
+    }
+
     private static Task newTask() {
         return Task.create(UUID.randomUUID(), UUID.randomUUID(), content("a", null), CREATED);
     }

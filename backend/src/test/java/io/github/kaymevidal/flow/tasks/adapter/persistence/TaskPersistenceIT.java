@@ -279,6 +279,96 @@ class TaskPersistenceIT {
                 .hasMessageContaining(constraint);
     }
 
+    @Test
+    void reopensWithoutTouchingTheContentAndRefusesTheOldVersion() {
+        TaskContent content = new TaskContent("title", "description", Priority.HIGH, LocalDate.of(2030, 1, 2));
+        Task completed = service.complete(alice, service.create(alice, content).id());
+
+        Task reopened = service.reopen(alice, completed.id());
+
+        assertThat(reopened.status()).isEqualTo(TaskStatus.OPEN);
+        assertThat(reopened.content()).isEqualTo(content);
+        assertThat(reopened.createdAt()).isEqualTo(completed.createdAt());
+        assertThat(reopened.updatedAt()).isAfter(completed.updatedAt());
+        assertThat(reopened.version()).isEqualTo(2);
+        assertThat(service.get(alice, completed.id())).isEqualTo(reopened);
+        assertThat(service.list(alice, TaskStatus.OPEN, 0, 20).items()).containsExactly(reopened);
+        assertThat(service.list(alice, TaskStatus.COMPLETED, 0, 20).totalItems()).isZero();
+        assertThat(service.reopen(alice, completed.id())).isEqualTo(reopened);
+        assertThatThrownBy(() -> service.edit(alice, completed.id(), completed.version(), titled("late")))
+                .isInstanceOf(TaskVersionConflictException.class);
+        assertThat(service.get(alice, completed.id())).isEqualTo(reopened);
+    }
+
+    @Test
+    void reopensNothingOfAnotherUser() {
+        Task task = service.complete(alice, service.create(alice, titled("private")).id());
+        Map<String, Object> before = row(task.id());
+        org.mockito.Mockito.clearInvocations(auditTrail);
+
+        assertThatThrownBy(() -> service.reopen(bob, task.id())).isInstanceOf(TaskNotFoundException.class);
+
+        // The statement itself is restricted to the owner, not only the lookup before it.
+        Task forged = new Task(task.id(), bob, task.content(), task.completedAt(), task.createdAt(),
+                task.updatedAt(), task.version());
+        assertThat(repository.markReopened(forged.reopen(Instant.now()))).isEmpty();
+
+        assertThat(row(task.id())).isEqualTo(before);
+        verifyNoInteractions(auditTrail);
+    }
+
+    @Test
+    void reopensOnceWhenTwoRequestsArriveTogether() throws Exception {
+        Task task = service.complete(alice, service.create(alice, titled("original")).id());
+        org.mockito.Mockito.clearInvocations(auditTrail);
+        makeTheFirstTwoReadsMeet();
+
+        List<Object> results = concurrently(
+                () -> service.reopen(alice, task.id()),
+                () -> service.reopen(alice, task.id()));
+
+        assertThat(results.get(0)).isInstanceOf(Task.class).isEqualTo(results.get(1));
+        assertThat(row(task.id())).containsEntry("completed_at", null).containsEntry("version", 2L);
+        verify(auditTrail).record(any());
+    }
+
+    @Test
+    void losesNeitherChangeWhenAnEditAndAReopeningArriveTogether() throws Exception {
+        Task task = service.complete(alice, service.create(alice, titled("original")).id());
+        makeTheFirstTwoReadsMeet();
+
+        List<Object> results = concurrently(
+                () -> service.edit(alice, task.id(), 1, titled("edited")),
+                () -> service.reopen(alice, task.id()));
+
+        Task stored = service.get(alice, task.id());
+        assertThat(stored.status()).isEqualTo(TaskStatus.OPEN);
+        // Either the edit came first and both apply, or the reopening came first and the edit is told so.
+        if (results.get(0) instanceof TaskVersionConflictException) {
+            assertThat(stored.content().title()).isEqualTo("original");
+            assertThat(stored.version()).isEqualTo(2);
+        } else {
+            assertThat(stored.content().title()).isEqualTo("edited");
+            assertThat(stored.version()).isEqualTo(3);
+        }
+    }
+
+    @Test
+    void auditsAReopeningInsideItsTransactionAndUndoesItWhenThatFails() {
+        Task task = service.complete(alice, service.create(alice, titled("original")).id());
+        Map<String, Object> before = row(task.id());
+        List<Boolean> insideTransaction = new ArrayList<>();
+        doAnswer(invocation -> {
+            insideTransaction.add(TransactionSynchronizationManager.isActualTransactionActive());
+            throw new IllegalStateException("audit unavailable");
+        }).when(auditTrail).record(any());
+
+        assertThatThrownBy(() -> service.reopen(alice, task.id())).hasMessage("audit unavailable");
+
+        assertThat(insideTransaction).containsExactly(true);
+        assertThat(row(task.id())).isEqualTo(before);
+    }
+
     /** Both requests read the same state before either writes, without depending on timing. */
     private void makeTheFirstTwoReadsMeet() {
         CyclicBarrier bothHaveRead = new CyclicBarrier(2);

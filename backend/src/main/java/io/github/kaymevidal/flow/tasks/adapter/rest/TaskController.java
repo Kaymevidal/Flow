@@ -4,6 +4,7 @@ import java.net.URI;
 import java.util.UUID;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -55,5 +56,10 @@ class TaskController {
     @PostMapping("/{id}/completion")
     TaskResponse complete(@PathVariable UUID id) {
         return TaskResponse.from(tasks.complete(currentUser.id(), id));
+    }
+
+    @DeleteMapping("/{id}/completion")
+    TaskResponse reopen(@PathVariable UUID id) {
+        return TaskResponse.from(tasks.reopen(currentUser.id(), id));
     }
 }
