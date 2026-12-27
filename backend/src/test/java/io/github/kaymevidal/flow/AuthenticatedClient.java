@@ -29,7 +29,7 @@ public final class AuthenticatedClient {
     /** @param port the port of the running application, from {@code @LocalServerPort} */
     public static AuthenticatedClient logInNewUser(CreateAccount accounts, int port) {
         String email = UUID.randomUUID() + "@example.test";
-        UUID userId = accounts.create(email, PASSWORD);
+        UUID userId = accounts.create(email, "Test Person", PASSWORD);
         Browser browser = new Browser(port);
         var login = browser.logIn(email, PASSWORD);
         if (login.getStatus().value() != HttpStatus.NO_CONTENT.value()) {

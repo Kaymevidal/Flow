@@ -75,6 +75,12 @@ class ArchitectureTest {
             .and(describe("are not in the root package", type -> !type.getPackageName().equals(ROOT)))
             .should(notDependOnBoth(IDENTITY, AUDIT));
 
+    /* Creating an account and resetting a password are for the local command, never for a request. */
+    @ArchTest
+    static final ArchRule onlyTheCommandUsesTheAdministrativeUseCases = noClasses()
+            .that().resideOutsideOfPackages(IDENTITY + ".adapter.cli..", IDENTITY + ".application..")
+            .should().dependOnClassesThat().haveNameMatching(".*\\.(CreateAccount|CreateFirstAccount|ResetPassword)");
+
     private static ArchRule pureDomain(String module) {
         return classes().that().resideInAPackage(module + ".domain..")
                 .should().onlyDependOnClassesThat(

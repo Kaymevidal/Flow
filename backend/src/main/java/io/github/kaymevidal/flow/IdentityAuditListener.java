@@ -13,6 +13,7 @@ import io.github.kaymevidal.flow.identity.IdentityEvent.AccountCreated;
 import io.github.kaymevidal.flow.identity.IdentityEvent.LoggedOut;
 import io.github.kaymevidal.flow.identity.IdentityEvent.LoginFailed;
 import io.github.kaymevidal.flow.identity.IdentityEvent.LoginSucceeded;
+import io.github.kaymevidal.flow.identity.IdentityEvent.PasswordReset;
 import io.github.kaymevidal.flow.identity.IdentityEvent.SessionExpired;
 
 import org.springframework.context.event.EventListener;
@@ -61,8 +62,18 @@ class IdentityAuditListener {
     @EventListener
     @Transactional
     void on(AccountCreated event) {
-        auditTrail.record(new AuditEntry(event.userId(), ActorType.SYSTEM, Channel.SYSTEM, "ACCOUNT_CREATED",
-                "USER", event.userId(), Outcome.SUCCESS, Set.of()));
+        recordAdministration(event.userId(), "ACCOUNT_CREATED");
+    }
+
+    @EventListener
+    @Transactional
+    void on(PasswordReset event) {
+        recordAdministration(event.userId(), "PASSWORD_RESET");
+    }
+
+    private void recordAdministration(UUID userId, String operation) {
+        auditTrail.record(new AuditEntry(userId, ActorType.SYSTEM, Channel.SYSTEM, operation, "USER", userId,
+                Outcome.SUCCESS, Set.of()));
     }
 
     private void record(UUID userId, ActorType actor, Channel channel, String operation, Outcome outcome) {

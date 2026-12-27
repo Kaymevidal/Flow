@@ -310,7 +310,7 @@ class TaskPersistenceIT {
 
     private UUID insertUser() {
         UUID id = UUID.randomUUID();
-        jdbcClient.sql("INSERT INTO flow.users (id, email, created_at) VALUES (:id, :email, now())")
+        jdbcClient.sql("INSERT INTO flow.users (id, email, display_name, created_at) VALUES (:id, :email, 'Test', now())")
                 .param("id", id).param("email", id + "@example.test").update();
         return id;
     }

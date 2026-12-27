@@ -1,5 +1,6 @@
 package io.github.kaymevidal.flow.identity.adapter.security;
 
+import java.text.Normalizer;
 import java.util.Map;
 
 import io.github.kaymevidal.flow.identity.application.PasswordHasher;
@@ -26,11 +27,16 @@ class Argon2PasswordHasher implements PasswordHasher {
 
     @Override
     public String hash(String password) {
-        return encoder.encode(password);
+        return encoder.encode(normalize(password));
     }
 
     @Override
     public boolean matches(String password, String hash) {
-        return encoder.matches(password, hash);
+        return encoder.matches(normalize(password), hash);
+    }
+
+    /** The same accented letter may arrive as one character or as two, depending on the system it was typed on. */
+    private static String normalize(String password) {
+        return Normalizer.normalize(password, Normalizer.Form.NFC);
     }
 }

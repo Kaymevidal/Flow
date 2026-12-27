@@ -1,5 +1,6 @@
 package io.github.kaymevidal.flow.identity.application;
 
+import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -14,6 +15,13 @@ public interface AccountStore {
     Optional<StoredCredential> findCredential(EmailAddress email);
 
     Optional<Account> findById(UUID id);
+
+    boolean hasAnyAccount();
+
+    /** Makes other callers of this method wait until the current transaction ends. */
+    void lockFirstAccountCreation();
+
+    void replacePasswordHash(UUID userId, String passwordHash, Instant updatedAt);
 
     record StoredCredential(UUID userId, String passwordHash) {
 

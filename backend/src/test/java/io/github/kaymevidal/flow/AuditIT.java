@@ -68,7 +68,7 @@ class AuditIT {
 
     @Test
     void recordsEveryIdentityOperationWithMetadataOnly() {
-        UUID userId = createAccount.create(email, PASSWORD);
+        UUID userId = createAccount.create(email, "Test Person", PASSWORD);
         browser.logIn(email, "wrong password, long enough");
         browser.logIn(email, PASSWORD);
         browser.logOut();
@@ -122,7 +122,7 @@ class AuditIT {
 
     @Test
     void createsNoAccountWhenItCannotBeAudited() {
-        whileAuditFails(() -> assertThatThrownBy(() -> createAccount.create(email, PASSWORD))
+        whileAuditFails(() -> assertThatThrownBy(() -> createAccount.create(email, "Test Person", PASSWORD))
                 .isInstanceOf(RuntimeException.class));
 
         assertThat(jdbcClient.sql("SELECT count(*) FROM flow.users WHERE email = :email")
@@ -131,7 +131,7 @@ class AuditIT {
 
     @Test
     void leavesNoSessionWhenALoginCannotBeAudited() {
-        createAccount.create(email, PASSWORD);
+        createAccount.create(email, "Test Person", PASSWORD);
         long sessions = sessions();
 
         whileAuditFails(() -> assertThat(browser.logIn(email, PASSWORD).getStatus().value()).isEqualTo(500));

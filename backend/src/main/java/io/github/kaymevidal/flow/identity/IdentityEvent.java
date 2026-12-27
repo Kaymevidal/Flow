@@ -37,4 +37,11 @@ public sealed interface IdentityEvent {
             Objects.requireNonNull(userId, "userId");
         }
     }
+
+    /** An administrator of the machine replaced the password, which ended every session of the person. */
+    record PasswordReset(UUID userId) implements IdentityEvent {
+        public PasswordReset {
+            Objects.requireNonNull(userId, "userId");
+        }
+    }
 }

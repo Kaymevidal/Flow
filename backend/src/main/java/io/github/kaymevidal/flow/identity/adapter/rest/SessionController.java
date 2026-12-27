@@ -16,6 +16,8 @@ import io.github.kaymevidal.flow.identity.domain.PasswordPolicy;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication.Type;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -31,6 +33,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+@ConditionalOnWebApplication(type = Type.SERVLET)
 @RestController
 @RequestMapping("/session")
 class SessionController {
@@ -65,7 +68,7 @@ class SessionController {
     @GetMapping
     SessionResponse current() {
         Account account = getAccount.byId(currentUser.id());
-        return new SessionResponse(account.id(), account.email().value());
+        return new SessionResponse(account.id(), account.displayName().value(), account.email().value());
     }
 
     @DeleteMapping
@@ -103,6 +106,6 @@ class SessionController {
         }
     }
 
-    record SessionResponse(UUID id, String email) {
+    record SessionResponse(UUID id, String name, String email) {
     }
 }

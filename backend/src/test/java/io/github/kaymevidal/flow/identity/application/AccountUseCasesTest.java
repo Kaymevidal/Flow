@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -22,13 +23,18 @@ import java.util.UUID;
 import io.github.kaymevidal.flow.identity.IdentityEvent.AccountCreated;
 import io.github.kaymevidal.flow.identity.IdentityEvent.LoginFailed;
 import io.github.kaymevidal.flow.identity.IdentityEvent.LoginSucceeded;
+import io.github.kaymevidal.flow.identity.IdentityEvent.PasswordReset;
 import io.github.kaymevidal.flow.identity.application.AccountStore.StoredCredential;
 import io.github.kaymevidal.flow.identity.domain.Account;
+import io.github.kaymevidal.flow.identity.domain.DisplayName;
 import io.github.kaymevidal.flow.identity.domain.EmailAddress;
+import io.github.kaymevidal.flow.identity.domain.InvalidDisplayNameException;
+import io.github.kaymevidal.flow.identity.domain.PasswordPolicy;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 
 class AccountUseCasesTest {
 
@@ -39,6 +45,7 @@ class AccountUseCasesTest {
     private final AccountStore accounts = mock(AccountStore.class);
     private final PasswordHasher passwords = mock(PasswordHasher.class);
     private final IdentityEvents events = mock(IdentityEvents.class);
+    private final PersonSessions sessions = mock(PersonSessions.class);
     private final Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
 
     private Authenticate authenticate;
@@ -55,18 +62,20 @@ class AccountUseCasesTest {
     void createsAnAccountWithTheHashOfTheUntouchedPassword() {
         when(passwords.hash(PASSWORD)).thenReturn("hashed");
 
-        UUID id = createAccount.create(" Person@Example.Test ", PASSWORD);
+        UUID id = createAccount.create(" Person@Example.Test ", "  Maria Silva ", PASSWORD);
 
         ArgumentCaptor<Account> account = ArgumentCaptor.forClass(Account.class);
         verify(accounts).add(account.capture(), eq("hashed"));
-        assertThat(account.getValue()).isEqualTo(new Account(id, EMAIL, NOW));
+        assertThat(account.getValue()).isEqualTo(new Account(id, EMAIL, new DisplayName("Maria Silva"), NOW));
         verify(events).publish(new AccountCreated(id));
     }
 
     @Test
     void createsNothingForARefusedPassword() {
-        assertThatThrownBy(() -> createAccount.create(EMAIL.value(), "short"))
-                .isInstanceOf(InvalidPasswordException.class);
+        assertThatThrownBy(() -> createAccount.create(EMAIL.value(), "Maria", "short"))
+                .isInstanceOfSatisfying(InvalidPasswordException.class,
+                        refusal -> assertThat(refusal.rule()).isEqualTo(PasswordPolicy.Rule.TOO_SHORT))
+                .hasMessageNotContaining("short");
 
         verifyNoInteractions(accounts, events);
     }
@@ -75,10 +84,72 @@ class AccountUseCasesTest {
     void reportsADuplicateAddressAndPublishesNothing() {
         doThrow(new EmailAlreadyInUseException()).when(accounts).add(any(), any());
 
-        assertThatThrownBy(() -> createAccount.create(EMAIL.value(), PASSWORD))
+        assertThatThrownBy(() -> createAccount.create(EMAIL.value(), "Maria", PASSWORD))
                 .isInstanceOf(EmailAlreadyInUseException.class);
 
         verifyNoInteractions(events);
+    }
+
+    @Test
+    void createsNothingForARefusedName() {
+        assertThatThrownBy(() -> createAccount.create(EMAIL.value(), " ", PASSWORD))
+                .isInstanceOf(InvalidDisplayNameException.class);
+
+        verifyNoInteractions(accounts, events);
+    }
+
+    @Test
+    void createsTheFirstAccountOnlyAfterTakingTheLock() {
+        CreateFirstAccount first = new CreateFirstAccount(accounts, createAccount);
+
+        first.create(EMAIL.value(), "Maria", PASSWORD);
+
+        InOrder order = inOrder(accounts);
+        order.verify(accounts).lockFirstAccountCreation();
+        order.verify(accounts).hasAnyAccount();
+        order.verify(accounts).add(any(), any());
+    }
+
+    @Test
+    void refusesASecondFirstAccount() {
+        when(accounts.hasAnyAccount()).thenReturn(true);
+        CreateFirstAccount first = new CreateFirstAccount(accounts, createAccount);
+
+        assertThat(first.isAvailable()).isFalse();
+        assertThatThrownBy(() -> first.create(EMAIL.value(), "Maria", PASSWORD))
+                .isInstanceOf(AccountAlreadyExistsException.class);
+
+        verify(accounts, never()).add(any(), any());
+        verifyNoInteractions(events);
+    }
+
+    @Test
+    void replacesTheHashEndsTheSessionsAndReportsIt() {
+        UUID id = storedAccount();
+        when(passwords.hash(PASSWORD)).thenReturn("new hash");
+
+        resetPassword().reset(" PERSON@example.test", PASSWORD);
+
+        InOrder order = inOrder(accounts, sessions, events);
+        order.verify(accounts).replacePasswordHash(id, "new hash", NOW);
+        order.verify(sessions).endAll(id);
+        order.verify(events).publish(new PasswordReset(id));
+    }
+
+    @Test
+    void changesNothingForAnUnknownAccountOrARefusedPassword() {
+        assertThatThrownBy(() -> resetPassword().reset(EMAIL.value(), PASSWORD))
+                .isInstanceOf(UnknownAccountException.class);
+        storedAccount();
+        assertThatThrownBy(() -> resetPassword().reset(EMAIL.value(), "a".repeat(20)))
+                .isInstanceOf(InvalidPasswordException.class);
+
+        verify(accounts, never()).replacePasswordHash(any(), any(), any());
+        verifyNoInteractions(sessions, events);
+    }
+
+    private ResetPassword resetPassword() {
+        return new ResetPassword(accounts, passwords, sessions, events, clock);
     }
 
     @Test

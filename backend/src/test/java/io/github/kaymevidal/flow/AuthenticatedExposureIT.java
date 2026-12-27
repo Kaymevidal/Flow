@@ -66,7 +66,8 @@ class AuthenticatedExposureIT {
             client.http().get().uri("/session").exchange()
                     .expectStatus().isOk()
                     .expectBody(String.class)
-                    .isEqualTo("{\"id\":\"%s\",\"email\":\"%s\"}".formatted(client.userId(), client.email()));
+                    .isEqualTo("{\"id\":\"%s\",\"name\":\"Test Person\",\"email\":\"%s\"}"
+                            .formatted(client.userId(), client.email()));
         }
     }
 }

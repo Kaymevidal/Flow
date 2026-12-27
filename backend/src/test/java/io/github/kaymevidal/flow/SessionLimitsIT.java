@@ -86,7 +86,7 @@ class SessionLimitsIT {
         port = serverPort;
         browser = new Browser(port);
         email = UUID.randomUUID() + "@example.test";
-        userId = createAccount.create(email, PASSWORD);
+        userId = createAccount.create(email, "Test Person", PASSWORD);
     }
 
     @Test

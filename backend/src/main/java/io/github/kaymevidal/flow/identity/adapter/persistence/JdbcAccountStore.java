@@ -1,5 +1,6 @@
 package io.github.kaymevidal.flow.identity.adapter.persistence;
 
+import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Optional;
@@ -8,6 +9,7 @@ import java.util.UUID;
 import io.github.kaymevidal.flow.identity.application.AccountStore;
 import io.github.kaymevidal.flow.identity.application.EmailAlreadyInUseException;
 import io.github.kaymevidal.flow.identity.domain.Account;
+import io.github.kaymevidal.flow.identity.domain.DisplayName;
 import io.github.kaymevidal.flow.identity.domain.EmailAddress;
 
 import org.springframework.dao.DuplicateKeyException;
@@ -27,9 +29,12 @@ class JdbcAccountStore implements AccountStore {
     public void add(Account account, String passwordHash) {
         OffsetDateTime createdAt = account.createdAt().atOffset(ZoneOffset.UTC);
         try {
-            jdbcClient.sql("INSERT INTO flow.users (id, email, created_at) VALUES (:id, :email, :createdAt)")
+            jdbcClient.sql("""
+                            INSERT INTO flow.users (id, email, display_name, created_at)
+                            VALUES (:id, :email, :displayName, :createdAt)""")
                     .param("id", account.id())
                     .param("email", account.email().value())
+                    .param("displayName", account.displayName().value())
                     .param("createdAt", createdAt)
                     .update();
         } catch (DuplicateKeyException exception) {
@@ -59,11 +64,36 @@ class JdbcAccountStore implements AccountStore {
 
     @Override
     public Optional<Account> findById(UUID id) {
-        return jdbcClient.sql("SELECT id, email, created_at FROM flow.users WHERE id = :id")
+        return jdbcClient.sql("SELECT id, email, display_name, created_at FROM flow.users WHERE id = :id")
                 .param("id", id)
                 .query((row, number) -> new Account(row.getObject("id", UUID.class),
                         new EmailAddress(row.getString("email")),
+                        new DisplayName(row.getString("display_name")),
                         row.getObject("created_at", OffsetDateTime.class).toInstant()))
                 .optional();
+    }
+
+    @Override
+    public boolean hasAnyAccount() {
+        return jdbcClient.sql("SELECT EXISTS (SELECT 1 FROM flow.users)").query(Boolean.class).single();
+    }
+
+    @Override
+    public void lockFirstAccountCreation() {
+        // An advisory lock because there is no row to lock yet. The function returns nothing to read.
+        jdbcClient.sql("SELECT pg_advisory_xact_lock(hashtextextended('flow.first-account', 0))")
+                .query((row, number) -> true)
+                .single();
+    }
+
+    @Override
+    public void replacePasswordHash(UUID userId, String passwordHash, Instant updatedAt) {
+        jdbcClient.sql("""
+                        UPDATE flow.password_credentials SET password_hash = :hash, updated_at = :updatedAt
+                        WHERE user_id = :userId""")
+                .param("userId", userId)
+                .param("hash", passwordHash)
+                .param("updatedAt", updatedAt.atOffset(ZoneOffset.UTC))
+                .update();
     }
 }

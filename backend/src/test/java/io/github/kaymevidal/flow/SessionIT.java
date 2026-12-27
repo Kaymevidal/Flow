@@ -2,6 +2,7 @@ package io.github.kaymevidal.flow;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.text.Normalizer;
 import java.util.UUID;
 
 import io.github.kaymevidal.flow.identity.application.CreateAccount;
@@ -54,7 +55,7 @@ class SessionIT {
         port = serverPort;
         browser = new Browser(port);
         email = UUID.randomUUID() + "@example.test";
-        userId = createAccount.create(email, PASSWORD);
+        userId = createAccount.create(email, "Maria Silva", PASSWORD);
     }
 
     @Test
@@ -65,7 +66,8 @@ class SessionIT {
 
         EntityExchangeResult<String> current = browser.get("/session");
         assertStatus(current, 200);
-        assertThat(current.getResponseBody()).isEqualTo("{\"id\":\"%s\",\"email\":\"%s\"}".formatted(userId, email));
+        assertThat(current.getResponseBody())
+                .isEqualTo("{\"id\":\"%s\",\"name\":\"Maria Silva\",\"email\":\"%s\"}".formatted(userId, email));
         assertThat(storedSessions()).isEqualTo(1);
         assertStatus(browser.logOut(), 204);
         assertStatus(browser.get("/session"), 401);
@@ -135,13 +137,23 @@ class SessionIT {
         assertStatus(browser.logIn(email, PASSWORD), 204);
     }
 
+    /** Systems differ in how they encode an accent: one character, or a letter followed by a combining mark. */
+    @Test
+    void acceptsAnAccentedPasswordHoweverItsAccentsAreEncoded() {
+        String composed = "cora\u00e7\u00e3o valente de le\u00e3o";
+        String accented = UUID.randomUUID() + "@example.test";
+        createAccount.create(accented, "Test", composed);
+
+        assertStatus(browser.logIn(accented, Normalizer.normalize(composed, Normalizer.Form.NFD)), 204);
+    }
+
     /** Fixation: an identifier planted by someone else must never become the authenticated one. */
     @Test
     void neverAdoptsASessionChosenByTheClient() {
         Browser attacker = new Browser(port);
         attacker.logIn(email, PASSWORD);
         String planted = attacker.cookies.get(Browser.SESSION);
-        UUID victimId = createAccount.create("victim-" + email, PASSWORD);
+        UUID victimId = createAccount.create("victim-" + email, "Victim", PASSWORD);
         browser.cookies.put(Browser.SESSION, planted);
 
         assertStatus(browser.logIn("victim-" + email, PASSWORD), 204);
