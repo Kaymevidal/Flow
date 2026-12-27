@@ -29,4 +29,6 @@ tmp/
 # Build do backend
 target/
 
-# As regras do frontend (node_modules/, dist/) entram junto com ele.
+# Build do frontend
+node_modules/
+frontend/dist/

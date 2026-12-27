@@ -1,0 +1,135 @@
+@import 'tailwindcss';
+
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-field: var(--field);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-danger: var(--danger);
+  --color-high: var(--high);
+}
+
+:root {
+  color-scheme: light dark;
+  --page: #f6f7f9;
+  --surface: #ffffff;
+  --ink: #1b1d23;
+  --muted: #5a606e;
+  --line: #dde0e6;
+  --field: #7d8392;
+  --accent: #3949ab;
+  --on-accent: #ffffff;
+  --danger: #b3261e;
+  --high: #8a5000;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #131418;
+    --surface: #1c1e24;
+    --ink: #e8e9ee;
+    --muted: #a6abb8;
+    --line: #32353e;
+    --field: #747a8a;
+    --accent: #a9b4ff;
+    --on-accent: #131418;
+    --danger: #ff9d94;
+    --high: #f0b765;
+  }
+}
+
+@layer base {
+  body {
+    @apply bg-page text-ink font-sans;
+    min-width: 320px;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .screen {
+    @apply mx-auto flex min-h-dvh w-full max-w-sm flex-col items-center justify-center gap-5 p-4;
+  }
+
+  .btn {
+    @apply inline-flex min-h-11 shrink-0 items-center justify-center rounded-md border border-field bg-surface px-4 py-2 text-sm font-medium text-ink sm:min-h-9;
+  }
+
+  .btn-primary {
+    @apply border-accent bg-accent text-on-accent;
+  }
+
+  .btn[aria-disabled='true'],
+  .toggle[aria-disabled='true'] {
+    @apply cursor-default opacity-60;
+  }
+
+  .field {
+    @apply flex min-w-0 flex-col gap-1 text-sm font-medium;
+  }
+
+  /* 16px text keeps mobile browsers from zooming into the field. */
+  .input {
+    @apply block min-h-11 w-full min-w-0 rounded-md border border-field bg-surface px-3 py-2 text-base font-normal text-ink;
+  }
+
+  .notice {
+    @apply w-full rounded-md border border-line border-l-4 border-l-danger bg-surface p-3 text-sm wrap-anywhere;
+  }
+
+  .tab {
+    @apply -mb-px min-h-11 border-b-2 border-transparent px-3 py-2 text-sm font-medium text-muted;
+  }
+
+  .tab[aria-selected='true'] {
+    @apply border-accent text-ink;
+  }
+
+  .count {
+    @apply ml-1 rounded-full border border-line bg-surface px-2 text-xs;
+  }
+
+  .toggle {
+    @apply flex size-11 shrink-0 items-center justify-center self-start mt-1.5 ml-1 rounded-md;
+  }
+
+  .check {
+    @apply flex size-5 items-center justify-center rounded-full border-2 border-field text-xs font-bold;
+  }
+
+  .check-done {
+    @apply border-muted bg-muted text-surface;
+  }
+
+  .open-task {
+    @apply flex min-h-14 min-w-0 flex-1 flex-col justify-center gap-1 py-3 pr-3 text-left wrap-anywhere;
+  }
+
+  .open-task:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .panel {
+    @apply relative flex h-dvh w-full flex-col gap-4 overflow-y-auto overscroll-contain bg-surface p-4 sm:w-md sm:border-l sm:border-line sm:p-6 wrap-anywhere;
+  }
+
+  .toast {
+    @apply pointer-events-none fixed inset-x-4 bottom-4 z-20 flex justify-center text-sm;
+  }
+
+  .toast span {
+    @apply rounded-md bg-ink px-4 py-2 text-page shadow-lg;
+  }
+}
